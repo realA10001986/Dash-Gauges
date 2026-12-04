@@ -25,7 +25,7 @@ Firmware features include
 - support for [door switches](#door-switches) for playing sounds when opening/closing the car doors, optionally through the TCD (and hence through your stereo)
 - [wireless communication](#bttf-network-bttfn) with [Time Circuits Display](https://circuitsetup.us/product/complete-time-circuits-display-kit/); used for synchronized time travels, alarm, night mode, fake power and remote control through TCD keypad
 - [music player](#the-music-player): Play mp3 files located on an SD card [requires TCD connected wirelessly or HA/MQTT for control]
-- advanced network-accessible [Config Portal](#the-config-portal) for setup (http://gauges.local)
+- advanced network-accessible [Web Portal](#the-web-portal) for setup (http://gauges.local)
 - [Home Assistant](#home-assistant--mqtt) (MQTT) support
 - built-in OTA installer for firmware updates and audio files
 - &#128007; &#129370; &#129370; &#127381;
@@ -50,17 +50,17 @@ For information on updating the firmware of your Dash Gauges, see [here](#firmwa
 
 >SD/SDHC/SDXC cards up to 32GB are supported. The card needs to be FAT32-formatted (not exFAT). Transcend, Sandisk Industrial and Ultra, Verbatim Premium and Samsung Pro Endurance SDHC cards usually work fine. Some SD cards might not be recognized due to off-specs initialization quirks. SDUC cards are not supported.
 
-The second step is to establish access to the configuration website ("Config Portal") in order to configure your Dash Gauges:
+The second step is to establish access to the configuration website ("Web Portal") in order to configure your Dash Gauges:
 
 - Power up the device and wait a few seconds.
 - Connect your computer or handheld device to the WiFi network "DG-AP".
-- Navigate your browser to http://gauges.local or http://192.168.4.1 to enter the Config Portal.
+- Navigate your browser to http://gauges.local or http://192.168.4.1 to enter the Web Portal.
 
 ### Connecting to a WiFi network
 
 Your Dash Gauges know two ways of WiFi operation: Either they create their own WiFi network or they connect to a pre-existing WiFi network.
 
-As long as the device is unconfigured, it creates its own WiFi network named "DG-AP". This mode of operation is called "**Access point mode**" or **"AP-mode"**. In this mode, computers/handhelds can connect to your Dash Gauges in order to access the Config Portal, but ways of communication end right here. There is no inter-prop-communication ([BTTFN](#bttf-network-bttfn)) and no [HA/MQTT](#home-assistant--mqtt).
+As long as the device is unconfigured, it creates its own WiFi network named "DG-AP". This mode of operation is called "**Access point mode**" or **"AP-mode"**. In this mode, computers/handhelds can connect to your Dash Gauges in order to access the Web Portal, but ways of communication end right here. There is no inter-prop-communication ([BTTFN](#bttf-network-bttfn)) and no [HA/MQTT](#home-assistant--mqtt).
 
 ![APmode](img/apmode.png)
 
@@ -71,7 +71,7 @@ It is ok to leave it in AP-mode, predominantly if used stand-alone. To keep oper
 
 >Please do not leave computers/handhelds permanently connected to the Dash Gauges in AP-mode. These devices might think they are connected to the internet and therefore hammer your Dash Gauges with DNS and HTTP requests which might lead to disruptions.
 
->If you wish for your device to remain in AP-mode, please select a suitable WiFi channel on the Config Portal's "WiFi Configuration" page. See [here](#-wifi-channel).
+>If you wish for your device to remain in AP-mode, please select a suitable WiFi channel on the Web Portal's "WiFi Configuration" page. See [here](#-wifi-channel).
 
 > In AP-mode, the Dash Gauges can switch off WiFi to save power. See [here](#wifi-power-saving-features).
 
@@ -114,22 +114,22 @@ If you have a TCD, you can connect your Dash Gauges to the TCD's own WiFi networ
 
 This setup is meant for cars, but suitable for any place with no WiFi network. See [here](#car-setup) for details.
 
-After completing WiFi setup, your Dash Gauges are ready for use; you can also continue configuring them to your personal preferences through the Config Portal.
+After completing WiFi setup, your Dash Gauges are ready for use; you can also continue configuring them to your personal preferences through the Web Portal.
 
-## The Config Portal
+## The Web Portal
 
-The "Config Portal" is the Dash Gauges' configuration web site.
+The "Web Portal" is the Dash Gauges' configuration web site.
 
-| ![The Config Portal](img/cpm.png) |
+| ![The Web Portal](img/cpm.png) |
 |:--:| 
-| *The Config Portal's main page* |
+| *The Web Portal's main page* |
 
 It can be accessed as follows:
 
 #### If Dash Gauges are in AP mode
 
 - Connect your computer or handheld device to the WiFi network "DG-AP".
-- Navigate your browser to http://gauges.local or http://192.168.4.1 to enter the Config Portal.
+- Navigate your browser to http://gauges.local or http://192.168.4.1 to enter the Web Portal.
 - (For proper operation, please disconnect your computer or handheld from DG-AP when you are done with configuring your Dash Gauges. These devices can cause high network traffic, resulting in severe performance penalties.)
 
 #### If Dash Gauges are connected to a WiFi network
@@ -137,9 +137,9 @@ It can be accessed as follows:
 - Connect your handheld/computer to the same (WiFi) network to which the Dash Gauges are connected, and
 - navigate your browser to http://gauges.local  <details><summary>More...</summary>
 
-  >Accessing the Config Portal through this address requires the operating system of your handheld/computer to support Bonjour/mDNS: Windows 10 version TH2     (1511) [other sources say 1703] and later, Android 13 and later; MacOS and iOS since the dawn of time.
+  >Accessing the Web Portal through this address requires the operating system of your handheld/computer to support Bonjour/mDNS: Windows 10 version TH2     (1511) [other sources say 1703] and later, Android 13 and later; MacOS and iOS since the dawn of time.
 
-  >If connecting to http://gauges.local fails due to a name resolution error, you need to find out the Gauges' IP address. In order to do so, hold _Button 1_ on the Control Board for 2 seconds until you hear a double-beep, release the button and listen. The IP address will be spoken out loud. Then, on your handheld or computer, navigate to http://a.b.c.d (a.b.c.d being the IP address as just given by the Dash Gauges) in order to enter the Config Portal.</details>
+  >If connecting to http://gauges.local fails due to a name resolution error, you need to find out the Gauges' IP address. In order to do so, hold _Button 1_ on the Control Board for 2 seconds until you hear a double-beep, release the button and listen. The IP address will be spoken out loud. Then, on your handheld or computer, navigate to http://a.b.c.d (a.b.c.d being the IP address as just given by the Dash Gauges) in order to enter the Web Portal.</details>
 
 In the main menu, click on "Settings" to configure your Dash Gauges. 
 
@@ -147,7 +147,7 @@ In the main menu, click on "Settings" to configure your Dash Gauges.
 |:--:| 
 | *Click for full screenshot* |
 
-A full reference of the Config Portal is [here](#appendix-a-the-config-portal).
+A full reference of the Web Portal is [here](#appendix-a-the-web-portal).
 
 ## Gauge Hardware Configuration
 
@@ -155,7 +155,7 @@ The firmware needs to know the type of gauges installed; by default, power outpu
 
 In order to configure the Dash Gauges for your specific hardware,
 - hold the _Time Travel_ button on the Dash Gauge's control board for 5 seconds (until a beep is emitted),
-- then enter the Config Portal as described above, and click on "Settings".
+- then enter the Web Portal as described above, and click on "Settings".
 
 Near the bottom of this page, there are three drop-down widgets, one for each gauge. Carefully select the type for each of your gauges, and click on "Save".
 
@@ -195,9 +195,9 @@ Those files are not provided here. You can use any mp3, with a bitrate of 128kpb
 
 ### Installing Custom & Replacement Audio Files
 
-Replacements and custom sounds can either be uploaded through the Config Portal or copied to the SD card’s root folder using a computer.
+Replacements and custom sounds can either be uploaded through the Web Portal or copied to the SD card’s root folder using a computer.
 
-Uploading through the Config Portal works like this: On the main menu, click "Update & Upload". Afterwards choose one or more mp3 files to upload using the _bottom_ file selector, and click "UPLOAD". The firmware will store the uploaded mp3 files on the SD card.
+Uploading through the Web Portal works like this: On the main menu, click "Update & Upload". Afterwards choose one or more mp3 files to upload using the _bottom_ file selector, and click "UPLOAD". The firmware will store the uploaded mp3 files on the SD card.
 
 To delete a file from the SD card, upload a file whose name is prefixed with "delete-". For example: To delete "key3.mp3" from the SD card, upload a file named "delete-key3.mp3"; the file's contents does not matter, so it's easiest to use a newly created empty file. The firmware detects the "delete-" part and, instead of storing the uploaded file, it throws it away and deletes "key3.mp3" from the SD card.
 
@@ -214,7 +214,7 @@ The firmware contains a simple music player to play mp3 files located on the SD 
 > [!NOTE]
 > The maximum mp3 bitrate is __128kpbs__. The free [Adapter&#10548;](https://macroplant.com/adapter/audio-converter) tool can re-encode your mp3 files in batches.
 
-To be recognized, your mp3 files need to be organized in music folders named *music0* through *music9*. The folder number is 0 by default, i.e. the player starts searching for music in folder *music0*. The folder number can be changed in the Config Portal ("Settings") or through the TCD keypad (```905x```) or HA/MQTT (```MP_FOLDER_x```).
+To be recognized, your mp3 files need to be organized in music folders named *music0* through *music9*. The folder number is 0 by default, i.e. the player starts searching for music in folder *music0*. The folder number can be changed in the Web Portal ("Settings") or through the TCD keypad (```905x```) or HA/MQTT (```MP_FOLDER_x```).
 
 The names of the audio files must only consist of three-digit numbers, starting at 000.mp3, in consecutive order. No numbers should be left out. Each folder can hold up to 1000 files (000.mp3-999.mp3). 
 
@@ -257,7 +257,7 @@ BTTFN requires the props all to be connected to the same network, such as, for e
 
 </details>
 
-To connect your Dash Gauges to the TCD, just enter the TCD's hostname - usually "timecircuits" - in the **_Hostname of TCD_** field in the Dash Gauges' Config Portal. On the TCD, no special configuration is required. 
+To connect your Dash Gauges to the TCD, just enter the TCD's hostname - usually "timecircuits" - in the **_Hostname of TCD_** field in the Dash Gauges' Web Portal. On the TCD, no special configuration is required. 
   
 Afterwards, the Dash Gauges and the TCD can communicate wirelessly and 
 - play time travel sequences in sync,
@@ -386,7 +386,7 @@ Afterwards, the Dash Gauges and the TCD can communicate wirelessly and
      <td align="left"><code>9064738</code></td>
     </tr>
     <tr>
-     <td align="left">Unlock "gauge type" selection in Config Portal</td>
+     <td align="left">Unlock "gauge type" selection in Web Portal</td>
      <td align="left"><code>9317931</code></td>
     </tr>
 </table>
@@ -401,7 +401,7 @@ Afterwards, the Dash Gauges and the TCD can communicate wirelessly and
 
 For wiring information, please see [here](Hardware.md#connecting-a-tcd-to-the-dash-gauges-by-wire).
 
-With the wiring in place, head to the Config Portal and set the option **_TCD connected by wire_**. On the TCD, the option [TT-OUT] _"signals Time Travel"_ must be checked.
+With the wiring in place, head to the Web Portal and set the option **_TCD connected by wire_**. On the TCD, the option [TT-OUT] _"signals Time Travel"_ must be checked.
 
 <details>
 <summary>More...</summary>
@@ -422,7 +422,7 @@ The Dash Gauges can be controlled through messages sent to topic **bttf/dg/cmd**
 - ```TIMETRAVEL```: Start a time travel
 - ```EMPTY```: "Drain" Plutonium and trigger alarm
 - ```REFILL```: Refill the Plutonium chamber
-- ```PLAY_DOOR_OPEN```, ```PLAY_DOOR_CLOSED```: Play respective door sound; these commands are only executed if the option **_Enable use of door switches_** in the Config Portal is unchecked. The sound is played through the TCD if so configured in the Config Portal.
+- ```PLAY_DOOR_OPEN```, ```PLAY_DOOR_CLOSED```: Play respective door sound; these commands are only executed if the option **_Enable use of door switches_** in the Web Portal is unchecked. The sound is played through the TCD if so configured in the Web Portal.
 - ```MP_PLAY```: Starts the [Music Player](#the-music-player)
 - ```MP_STOP```: Stops the [Music Player](#the-music-player)
 - ```MP_NEXT```: Jump to next track
@@ -455,7 +455,7 @@ MQTT requires a "broker" such as [mosquitto](https://mosquitto.org/), [Cassandan
 
 ![STAmode-mqtt](img/stamode-mqtt.png)
 
-The broker's address needs to be configured in the Config Portal. It can be specified by either domain or IP (IP preferred). The default port is 1883. If a different port is to be used, append a ":" followed by the port number to the domain/IP, such as "192.168.1.5:1884". 
+The broker's address needs to be configured in the Web Portal. It can be specified by either domain or IP (IP preferred). The default port is 1883. If a different port is to be used, append a ":" followed by the port number to the domain/IP, such as "192.168.1.5:1884". 
 
 If your broker supports protocol version 3.1.1, stick with 3.1.1. Version 5.0 has no advantages, but more overhead.
 
@@ -479,14 +479,14 @@ This configuration can easily be achieved by putting both the TCD and the Dash G
 #### Dash Gauges
 
 One-time configuration steps:
-- Enter the Config Portal on the Dash Gauges, click on *Settings* and check that the hostname of the TCD (usually "timecircuits") is present in the  **_Hostname of TCD_** under *Wireless communication (BTTF-Network)* settings.
+- Enter the Web Portal on the Dash Gauges, click on *Settings* and check that the hostname of the TCD (usually "timecircuits") is present in the  **_Hostname of TCD_** under *Wireless communication (BTTF-Network)* settings.
 - Furthermore, on the *WiFi Configuration* page, check that the TCD's WiFi network name (SSID; usually "TCD-AP") and password (if the TCD is configured with a password) are present under *Car mode settings*.
 
 If everything is in place, you can enable Car mode on the Dash Gauges by holding _Button 1_ for six seconds, until a triple-beep sounds, and then release it. The Dash Gauges will reboot and attempt to connect to the TCD's AP. (_Button 1_ is located behind the "Percent Power" gauge on the control board.)
 
-You can switch between your "normal" (home, iPhone, ..) WiFi connection and Car Mode holding _Button 1_ for six seconds as described, or through the Config Portal.
+You can switch between your "normal" (home, iPhone, ..) WiFi connection and Car Mode holding _Button 1_ for six seconds as described, or through the Web Portal.
 
-To access the Dash Gauges' Config Portal in Car mode, connect your handheld or computer to the TCD's WiFi network ("TCD-AP"), and direct your browser to http://gauges.local.
+To access the Dash Gauges' Web Portal in Car mode, connect your handheld or computer to the TCD's WiFi network ("TCD-AP"), and direct your browser to http://gauges.local.
 
   ><details><summary>If that fails...</summary>
   >If connecting to http://gauges.local fails due to a name resolution error, hold _Button 1_ for 2 seconds and listen, or go to the TCD's keypad menu, navigate to "BTTFN CLIENTS", and look for the Dash Gauges' IP address there; then direct your browser to the IP by using the URL http://a.b.c.d (a-d being the IP address spoken or displayed on the TCD display)</details>
@@ -497,11 +497,11 @@ The Dash Gauges have a connector for two door switches. These switches trigger d
 
 For information on wiring, see [here](Hardware.md#door-switches), section "Door switches".
 
-There are several options for door sounds in the Config Portal, please see [here](#door-switches-hardware-settings).
+There are several options for door sounds in the Web Portal, please see [here](#door-switches-hardware-settings).
 
 ## WiFi Power Saving Features
 
-The Config Portal offers an option for WiFi power saving for AP-mode (ie when the device acts as an access point). This option configures a timer after whose expiration WiFi is switched off; the device is no longer transmitting or receiving data over WiFi.
+The Web Portal offers an option for WiFi power saving for AP-mode (ie when the device acts as an access point). This option configures a timer after whose expiration WiFi is switched off; the device is no longer transmitting or receiving data over WiFi.
 
 The timer can be set to 0 (which disables it; WiFi is never switched off; this is the default) or 10-99 minutes. 
 
@@ -523,7 +523,7 @@ First, download main firmware and sound-pack. Both files are in every [Release p
 ### Main firmware
 
 To update the main firmware of your Dash Gauges, 
-- enter the [Config Portal](#the-config-portal),
+- enter the [Web Portal](#the-web-portal),
 - click on "Update & Upload",
 - select the downloaded main firmware file in the _top_ file selector, and
 - click on *Update*.
@@ -535,12 +535,12 @@ If you are using a fresh ESP32, please go <a href="https://install.out-a-ti.me">
 
 ### Sound-pack installation
 
-After updating the main firmware, there will be a notification on the Config Portal (and the "Empty" LED will signal "SOS", ie three short blinks, three long blinks, three short blinks, during boot) when/if the sound-pack also needs to be updated. 
+After updating the main firmware, there will be a notification on the Web Portal (and the "Empty" LED will signal "SOS", ie three short blinks, three long blinks, three short blinks, during boot) when/if the sound-pack also needs to be updated. 
 
 _Installing the sound-pack requires an [SD card](#initial-configuration)._
 
 To update the sound-pack of your Dash Gauges, 
-- enter the [Config Portal](#the-config-portal),
+- enter the [Web Portal](#the-web-portal),
 - click on "Update & Upload",
 - select the DGA-DGxx.bin file in the _top_ file selector, and
 - click on *Upload*.
@@ -573,7 +573,7 @@ Since any configured WiFi connection is deleted as well, the Dash Gauges will re
 
 ---
 
-## Appendix A: The Config Portal
+## Appendix A: The Web Portal
 
 ### Main page
 
@@ -625,7 +625,7 @@ Number of times the firmware tries to reconnect to a WiFi network, before fallin
 
 ##### &#9193; Hostname
 
-The device's hostname in the WiFi network. Defaults to 'gauges'. This also is the domain name at which the Config Portal is accessible from a browser in the same local network. The URL of the Config Portal then is http://<i>hostname</i>.local (the default is http://gauges.local)
+The device's hostname in the WiFi network. Defaults to 'gauges'. This also is the domain name at which the Web Portal is accessible from a browser in the same local network. The URL of the Web Portal then is http://<i>hostname</i>.local (the default is http://gauges.local)
 
 If you have several Dash Gauges in your local network, please give them unique hostnames.
 
@@ -715,7 +715,7 @@ For analog gauges only.
 
 Here you can select the reading the "Primary" meter should give when "full". You can enter a value between 0 and 100 here. 0 will reset the "full" percentage to a default; 1-100 select a specific percentage. Values below 10 don't really make sense, though.
 
-The "full" percentage can be changed through the TCD keypad (```91xx``` for the "Primary" gauge, ```93xx``` for the "Percent Power" one, and ```97xx``` for the "Roentgens"). ```9x00``` resets the "full" position the default value. Note that changing the "full" percentage through the TCD keypad is not persistent. The boot-up values are only set through the Config Portal.
+The "full" percentage can be changed through the TCD keypad (```91xx``` for the "Primary" gauge, ```93xx``` for the "Percent Power" one, and ```97xx``` for the "Roentgens"). ```9x00``` resets the "full" position the default value. Note that changing the "full" percentage through the TCD keypad is not persistent. The boot-up values are only set through the Web Portal.
 
 ##### &#9193; 'Primary' empty percentage
 
@@ -832,9 +832,9 @@ _Please leave this option checked. It is safe to have this option checked even w
 If this is checked, some settings are stored on the SD card. This helps to minimize write operations to the internal flash memory and to prolong the lifetime of your Dash Gauges. Apart from Flash Wear, there is another reason for using an SD card for settings: The Dash Gauges need to save data from time to time. Writing data to internal flash memory can cause delays of up to 1.5 seconds, which interrupt sound playback and have other undesired effects.
 
 If you want copy settings from one SD card to another, do as follows:
-- With the old SD card still in the slot, enter the Config Portal, turn off _Save secondary settings on SD_, and click "SAVE".
+- With the old SD card still in the slot, enter the Web Portal, turn off _Save secondary settings on SD_, and click "SAVE".
 - After the Dash Gauges have rebooted, power them down, and swap the SD card for your new one.
-- Power-up the Dash Gauges, enter the Config Portal, re-enable _Save secondary settings on SD_, and click "SAVE".
+- Power-up the Dash Gauges, enter the Web Portal, re-enable _Save secondary settings on SD_, and click "SAVE".
 
 #### <ins>Door Switches Hardware settings</ins>
 
