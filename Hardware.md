@@ -376,15 +376,15 @@ When you found (a) value(s) that make(s) the needle go exactly to the end point 
 
 If a single resistor does the job, bridge the other position with a wire.
 
-In the Config Portal, set the gauge type to "Generic Analog (0-5V)".
+In the Web Portal, set the gauge type to "Generic Analog (0-5V)".
 
 >For experts: The same procedure could be done on the Control Board directly:
->- In the Config Portal, set the ["full" percentage](/#-primary-full-percentage) of the gauge to 100, and
+>- In the Web Portal, set the ["full" percentage](/#-primary-full-percentage) of the gauge to 100, and
 >- select "Generic Analog 0-5V" as Gauge Type.
 >- Connect the gauge to the Control Board, power-up and
 >- try to find the correct value by putting resistors (or wire bridges) loosely at the resistor positions on the Control Board.
 >  
->For meters with a very low rating (uA, mV), the procedure could be done using 2.048V instead of 5V. In the Config Portal, select "Generic Analog 0-2.048V" as Gauge Type, and do as described above.
+>For meters with a very low rating (uA, mV), the procedure could be done using 2.048V instead of 5V. In the Web Portal, select "Generic Analog 0-2.048V" as Gauge Type, and do as described above.
 
 ### Adjustment on CircuitSetup Control Boards
 
@@ -394,7 +394,7 @@ CircuitSetup-produced boards have pre-installed trimpots (trimmer potentiometers
 - Check that the trimpot for the meter [purple_3, purple_1, purple_5] is at its maximum resistance; turn it until either you hear a "click" or the screw blocks.
 - Connect the meter to the Control Board.
 - Power up; after the startup-sequence, hold the "Time Travel" button on the Dash Gauges's Control Board for 5 seconds.
-- Navigate your browser to the Config Portal.
+- Navigate your browser to the Web Portal.
 - Set the Gauge Type to "Generic analog 0-5V"
   
     ![gaugetype](hardware/img/adjgaugetype.png)
@@ -404,7 +404,7 @@ CircuitSetup-produced boards have pre-installed trimpots (trimmer potentiometers
 - Click "SAVE". The device reboots.
 - Wait until the startup-sequence has finished. (If the pointer shoots to the end of the scale, power off, and repeat above steps but set the Gauge Type to "Generic Analog 0-2.048V")
 - Turn the screws on the trimpots until the pointer points to the end of the scale.
-- Enter the Config Portal and re-set the "Full Percentages" to your desired values (by default 28 for the Phaostron gauges, 65 for the "Roentgens").
+- Enter the Web Portal and re-set the "Full Percentages" to your desired values (by default 28 for the Phaostron gauges, 65 for the "Roentgens").
 
 
 _Text & images: (C) Thomas Winischhofer ("A10001986"). See LICENSE._ Source: https://dg.out-a-ti.me
