@@ -4,7 +4,7 @@ If you want to update __several props at a time__, download the files for all pr
 ___
 
 This folder holds all files necessary for immediate installation on your Dash Gauges. Here you'll find
-- a binary of the current firmware, ready for upload to the device ("dashgauges-A10001986-Vx.xx.bin");
+- a binary of the current firmware, ready for upload to the device ("dashgauges-Vx.xx.bin");
 - the latest matching sound-pack ("DGA-DGxx.bin")
 
 For installation instructions, see [here](../README.md#firmware-installation--firmware-update).
