@@ -36,7 +36,7 @@ For information on updating the firmware of your Dash Gauges, see [here](#firmwa
 
 <!--
 #### What's new in version 2.01?
-- A new feature of the Web Portal named "[Dash Board]()" for remote controlling the Dash Gauges is introduced.
+- A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for remote controlling the Dash Gauges is introduced.
 - Support for TCD "Dialogs" was added.
 - The "Empty" alarm can now be suppressed after a BTTFN-wide TT until after a fake power cycle or an optional and configurable delay.
 - More robost WiFi connect process when all props are powered on at the same time and in case of DHCP timeouts.
