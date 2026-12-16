@@ -566,7 +566,7 @@ To update the main firmware of your Dash Gauges,
 
 <details>
 <summary>Installing on a fresh ESP32...</summary>
-If you are using a fresh ESP32, please go <a href="https://install.out-a-ti.me">here</a> and follow the instructions, or - if you are a nerd and want to deal with source code, compilers'n'stuff - see <a href="https://github.com/realA10001986/Dash-Gauges/blob/main/dashgauges/dashgauges.ino">dashgauges.ino</a> for detailed build and upload information.
+If you are using a fresh ESP32, please go <a href="https://install.out-a-ti.me">here</a> and follow the instructions, or - if you are a nerd and want to deal with source code, compilers'n'stuff - see <a href="https://github.com/realA10001986/Dash-Gauges/blob/master/dashgauges/dashgauges.ino">dashgauges.ino</a> for detailed build and upload information.
 </details>
 
 ### Sound-pack installation
