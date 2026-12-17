@@ -533,7 +533,7 @@ After WiFi has been switched off due to timer expiration, it can be re-enabled b
 ## Firmware Installation / Firmware Update
 
 > [!IMPORTANT]
-> The following instructions only apply if your Dash Gauges are running firmware version 2.00 or laster. If your current firmware version is below 2.00, please see [here](#appendix-b-firmware-updates-for-old-versions). To find out your current firmware version, look at the bottom of the Web Portal's main menu.
+> The following instructions only apply if your Dash Gauges are running firmware version 2.00 or later. If your current firmware version is below 2.00, please see [here](#appendix-b-firmware-updates-for-old-versions). To find out your current firmware version, look at the bottom of the Web Portal's main menu.
 
 The firmware update process consists of uploading a file through the Web Portal. 
 
