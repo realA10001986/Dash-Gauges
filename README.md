@@ -394,6 +394,12 @@ Afterwards, the Dash Gauges and the TCD can communicate wirelessly and
      <td align="left">Say current IP address</td>
      <td align="left"><code>9090</code></td>
     </tr>
+  <!--
+   <tr>
+     <td align="left">Select volume for <a href="dialogs">Dialogs</a></td>
+     <td align="left"><code>9800</code> - <code>9820</code></td>
+    </tr>
+  -->
     <tr>
      <td align="left">Disable <a href='#car-setup'>Car mode</a><sup>1</sup></td>
      <td align="left"><code>9990</code></td>
