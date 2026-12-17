@@ -1,12 +1,8 @@
-__Users of mobile devices__: You can easily download the update file(s) from the [Release](https://dgr.out-a-ti.me) page, under "Assets".
+If your device is running firmware 2.00 or later, please install the firmware attached to the latest [Release](https://dgr.out-a-ti.me) as an "Asset".
 
-If you want to update __several props at a time__, download the files for all props from [one place](https://all.out-a-ti.me).
-___
+The files in this folder are only for updating devices running a firmware version below 2.00. Here you'll find
+- the current main firmware ("dashgauges-FW-Vx.xx.bin");
+- the matching sound-pack ("DGA-DGxx.bin").
 
-This folder holds all files necessary for immediate installation on your Dash Gauges. Here you'll find
-- a binary of the current firmware, ready for upload to the device ("dashgauges-Vx.xx.bin");
-- the latest matching sound-pack ("DGA-DGxx.bin")
+For installation instructions, see [here](../../README.md#appendix-b-firmware-updates-for-old-versions).
 
-For installation instructions, see [here](../README.md#firmware-installation--firmware-update).
-
-Note: As of version 1.30, the internally used file format for secondary and IP settings was changed. Version 1.30 will automatically update old files to the new format, later versions will not. If you intend to update from a version below 1.30 to a version above 1.30, please install [version 1.30](https://github.com/realA10001986/Dash-Gauges/releases/tag/V1.30) as an intermediate to have your secondary and IP settings converted.
