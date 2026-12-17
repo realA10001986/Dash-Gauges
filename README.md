@@ -532,10 +532,13 @@ After WiFi has been switched off due to timer expiration, it can be re-enabled b
 
 ## Firmware Installation / Firmware Update
 
-<!--The firmware update process consists of uploading a file through the Web Portal. The following instructions apply if your Dash Gauges are running 2.00. If your current firmware version is below 2.00, please see [here]() on update instructions.
+> [!IMPORTANT]
+> The following instructions only apply if your Dash Gauges are running firmware version 2.00 or laster. If your current firmware version is below 2.00, please see [here](#appendix-b-firmware-updates-for-old-versions). To find out your current firmware version, look at the bottom of the Web Portal's main menu.
+
+The firmware update process consists of uploading a file through the Web Portal. 
 
 First, download the firmware file. It is contained in every [Release package](https://github.com/realA10001986/Dash-Gauges/releases/latest) as an "Asset" and named 
-- "**dashgauges-Vx.xxx-XXXX.bin**" for A10001986 releases, 
+- "**dashgauges-Vx.xx.bin**" for A10001986 releases, 
 - "**Dash-Gauges_vX.YY.bin**" for CircuitSetup releases.
 
 > [!TIP]
@@ -546,51 +549,10 @@ To update the firmware of your Dash Gauges
 - click on "Update & Upload",
 - select the downloaded firmware file in the _top_ file selector, and
 - click on *Update*.
--->
-The firmware consists of two parts: The main firmware, and a sound-pack.
-
-First, download main firmware and sound-pack. Both files are in every [Release package](https://github.com/realA10001986/Dash-Gauges/releases/latest), and named
-- "**dashgauges-Vx.xx.bin**" for A10001986 releases, "**Dash-Gauges_vX.YY.bin**" for CircuitSetup releases
-- "**DGA-DGxx.bin**" for A10001986 releases, "**DGA.bin**" for CircuitSetup releases.
-
-> [!TIP]
-> &#127381; If you want to update several props at a time, you can download all current firmwares from one place: https://all.out-a-ti.me
-
-### Main firmware
-
-To update the main firmware of your Dash Gauges, 
-- enter the [Web Portal](#the-web-portal),
-- click on "Update & Upload",
-- select the downloaded main firmware file in the _top_ file selector, and
-- click on *Update*.
 
 <details>
 <summary>Installing on a fresh ESP32...</summary>
 If you are using a fresh ESP32, please go <a href="https://install.out-a-ti.me">here</a> and follow the instructions, or - if you are a nerd and want to deal with source code, compilers'n'stuff - see <a href="https://github.com/realA10001986/Dash-Gauges/blob/master/dashgauges/dashgauges.ino">dashgauges.ino</a> for detailed build and upload information.
-</details>
-
-### Sound-pack installation
-
-After updating the main firmware, there will be a notification on the Web Portal (and the "Empty" LED will signal "SOS", ie three short blinks, three long blinks, three short blinks, during boot) when/if the sound-pack also needs to be updated. 
-
-_Installing the sound-pack requires an [SD card](#initial-configuration)._
-
-To update the sound-pack of your Dash Gauges, 
-- enter the [Web Portal](#the-web-portal),
-- click on "Update & Upload",
-- select the DGA-DGxx.bin file in the _top_ file selector, and
-- click on *Update*.
-
-<details>
-<summary>Alternative way</summary>
-<br>
-Alternatively, you can install the sound-pack the following way:
-<ul>
-<li>Using a computer, copy "DGA-DGxx.bin" to a FAT32 formatted SD card and rename it to "DGA.bin",</li>
-<li>power down the Dash Gauges,</li>
-<li>insert this SD card into the slot and</li>
-<li>power up the Dash Gauges; the sound-pack will be installed automatically.</li>
-</ul>
 </details>
 
 ## Factory Reset
@@ -986,13 +948,12 @@ Example: ```{"S":"I","C":"1","V":"20","F":"0","L":"67","SH":"0"}```
 
 The backchannel is used/required by the A10001986 [Lou's Cafe Jukebox](https://jb.out-a-ti.me).
 
-<!--
 ## Appendix B: Firmware Updates for Old Versions
 
-Prior to version 2.00, the firmware consisted of two parts: The main firmware and a sound-pack.
+Up until version 2.00, firmwares were released in two parts: The main firmware and the sound-pack.
 
-In order to update Dash Gauges with a firmware version below 2.00, these two files are provided in the install/split/ folder and named
-- "**dashgauges-FW-Vx.xxx-XXXX.bin**" and
+To update Dash Gauges running a firmware version below 2.00, use the files contained in the install/split/ folder:
+- "**dashgauges-FW-Vx.xx.bin**" and
 - "**DGA-DGxx.bin**".
 
 ### Main firmware
@@ -1014,9 +975,8 @@ To update the sound-pack of your Dash Gauges
 - click on "Update & Upload",
 - select the DGA-DGxx.bin file in the _top_ file selector, and
 - click on *Update*. 
--->
 
-## Appendix B: LED signals
+## Appendix C: LED signals
 
 The "Empty" light is used for the following signals:
 
