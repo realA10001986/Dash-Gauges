@@ -34,8 +34,10 @@ Firmware features include
 
 For information on updating the firmware of your Dash Gauges, see [here](#firmware-installation--firmware-update).
 
-<!--
 #### What's new in version 2.01?
+
+Version 2.01 will be released in the first week of January 2027.
+<!--
 - A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for remote controlling the Dash Gauges is introduced.
 - Support for TCD "Dialogs" was added.
 - The "Empty" alarm can now be suppressed after a BTTFN-wide TT until after a fake power cycle or an optional and configurable delay.
