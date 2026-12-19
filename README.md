@@ -53,7 +53,7 @@ For information on updating the firmware of your Dash Gauges, see [here](#firmwa
 - **Future firmware updates may only consist of one single file instead of "main firmware" plus "sound-pack". Firmware updates will require an SD card. In order to update to versions beyond 2.00, version 2.00 must be installed first.**
 
 
-## Initial Configuration
+## Initial Setup
 
 **Some key features of your Dash Gauges require an SD card.** The first step is therefore to put a **good-quality** ("endurance", "industrial", "long life", ...) **microSD card into the card slot**. The SD card can, of course, carry your custom [sound](#sound-substitution) and [music](#the-music-player) files, but should otherwise be empty, and must be inserted before powering up the Dash Gauges. It is not recognized if inserted while the Dash Gauges are running. Furthermore, do not remove the SD card while the Dash Gauges are powered.
 
@@ -982,7 +982,7 @@ To update the main firmware of your Dash Gauges
 
 After updating the main firmware, the sound-pack needs to be uploaded.
 
-_Installing/updating the sound-pack requires an [SD card](#initial-configuration)._
+_Installing/updating the sound-pack requires an [SD card](#initial-setup)._
 
 To update the sound-pack of your Dash Gauges 
 - enter the [Web Portal](#the-web-portal),
