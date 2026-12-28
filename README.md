@@ -491,9 +491,9 @@ _The Refill (```9``` or ```009```) command is not supported through INJECT; use 
 
 #### Door Sound commands
 
-The ```PLAY_DOOR_OPEN``` and ```PLAY_DOOR_CLOSED``` commands are only executed if the option **_Enable use of door switches_** in the Web Portal is unchecked. 
+The ```PLAY_DOOR_OPEN``` and ```PLAY_DOOR_CLOSED``` commands are only executed if the option **_Enable use of door switches_** in the Web Portal is __unchecked__. 
 
-The options for door sounds are honored. The sound is played through the TCD if so configured in the Web Portal.<!--In order to make use of [panning](-enable-panning), additional commands for left and right are supported:
+The [options](#door-sound--door-switches-hardware-settings) for door sounds are honored, except those for switch hardware configuration. Therefore, the sound is played through the TCD if so configured in the Web Portal.<!--In order to make use of [panning](-enable-panning), additional commands for left and right are supported:
 - ```PLAY_DOOR_OPEN_L```
 - ```PLAY_DOOR_CLOSED_L```
 - ```PLAY_DOOR_OPEN_R```
