@@ -41,6 +41,7 @@ Version 2.01 will be released in the first week of January 2027. Installing 2.00
 - A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for remote controlling the Dash Gauges is introduced.
 - Support for TCD "Dialogs" was added.
 - The "Empty" alarm can now be suppressed after a BTTFN-wide TT until after a fake power cycle or an optional and configurable delay.
+- MQTT Door Sound commands now can use panning through the TCD (PLAY_DOOR_xxx_R/PLAY_DOOR_xxx_L)
 - More robost WiFi connect process when all props are powered on at the same time and in case of DHCP timeouts.
 - Future firmware updates can be done through SD card, without WiFi.
 -->
@@ -256,7 +257,9 @@ While the music player is playing music, other sound effects are disabled/muted.
 
 The Dash Board is a page on the Web Portal that allows controlling many of the Dash Gauges' features, such as triggering a Time Travel, playing sequences, controlling the Music Player, and more. 
 
-...Pic...
+| [<img src="img/db.png">](img/db_full.png) |
+|:--:| 
+| *Click for full screenshot* |
 
 Remarks:
 - A red "X" after clicking a button means a feature is unavailable at the time or the action failed.
@@ -459,7 +462,7 @@ The Dash Gauges can be controlled through messages sent to topic **bttf/dg/cmd**
 - ```TIMETRAVEL```: Start a time travel
 - ```EMPTY```: "Drain" Plutonium and trigger alarm
 - ```REFILL```: Refill the Plutonium chamber
-- ```PLAY_DOOR_OPEN```, ```PLAY_DOOR_CLOSED```: Play respective door sound; these commands are only executed if the option **_Enable use of door switches_** in the Web Portal is unchecked. The sound is played through the TCD if so configured in the Web Portal.
+- ```PLAY_DOOR_OPEN```, ```PLAY_DOOR_CLOSED```: Play respective door sound. See [below](#door-sound-commands).
 - ```MP_PLAY```: Starts the [Music Player](#the-music-player)
 - ```MP_STOP```: Stops the [Music Player](#the-music-player)
 - ```MP_NEXT```: Jump to next track
@@ -485,6 +488,16 @@ To play "key2.mp3" (```9502```), issue ```INJECT_9502```
 To select the 'music1' folder (```9051```), issue ```INJECT_9051```
 
 _The Refill (```9``` or ```009```) command is not supported through INJECT; use the ```REFILL``` MQTT-command instead._
+
+#### Door Sound commands
+
+The ```PLAY_DOOR_OPEN``` and ```PLAY_DOOR_CLOSED``` commands are only executed if the option **_Enable use of door switches_** in the Web Portal is unchecked. 
+
+The options for door sounds are honored. The sound is played through the TCD if so configured in the Web Portal.<!--In order to make use of [panning](-enable-panning), additional commands for left and right are supported:
+- ```PLAY_DOOR_OPEN_L```
+- ```PLAY_DOOR_CLOSED_L```
+- ```PLAY_DOOR_OPEN_R```
+- ```PLAY_DOOR_CLOSED_R```-->
 
 ### Setup
 
@@ -855,17 +868,21 @@ If you want copy settings from one SD card to another, do as follows:
 - After the Dash Gauges have rebooted, power them down, and swap the SD card for your new one.
 - Power-up the Dash Gauges, enter the Web Portal, re-enable _Save secondary settings on SD_, and click "SAVE".
 
-#### <ins>Door Switches Hardware settings</ins>
+#### <ins>Door Sound / Door Switches Hardware settings</ins>
 
 ##### &#9193; Enable use of door switches
 
 The Control Board has a connector for two door switches; these switches change state whenever a door is opened or closed. The firmware can play a sound for each such event. To enable the use of those switches (if connected), check this.
 
-This option must be unchecked in order to use the MQTT commands ```PLAY_DOOR_OPEN``` and ```PLAY_DOOR_CLOSED```.
+This option must be unchecked in order to use the MQTT commands ```PLAY_DOOR_OPEN``` and ```PLAY_DOOR_CLOSED```<!-- or the Dash Board's Door Sound commands-->.
 
 ##### &#9193; Switch closes when door is closed
 
 This selects what type of door switch is being used. Check this option if the switch closes contact when the door closes. Leave this option unchecked if the switch opens when the door closes.
+
+##### &#9193; Delay for 'open'/'close'
+
+Depending on the position of the switch and its reaction point, a delay for sound playback might be desired. You can configure delays for the "open" and "close" sound here. Enter the number of milliseconds into the text field; 0 means no delay. The maximum is 5000ms (=5 seconds).
 
 ##### &#9193; Play sound only when TCD is fake-off
 
@@ -890,10 +907,6 @@ If unchecked, a door sound is always played through the TCD.
 If door sounds are played through the TCD, and your TCD's line-out connector is connected to a stereo, you can make use of panning: If this option is checked, the TCD will play a sound for "Door 1" (left) on the left stereo channel only, and "Door 2" (right) on the right stereo channel.
 
 If unchecked, door sounds are always played on both stereo channels.
-
-##### &#9193; Door open sound delay / Door close sound delay
-
-Depending on the position of the switch and its reaction point, a delay for sound playback might be desired. You can configure delays for the "open" and "close" sound here. Enter the number of milliseconds into the text field; 0 means no delay. The maximum is 5000ms (=5 seconds).
 
 ##### &#9193; "Door 2" pin
 
