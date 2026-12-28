@@ -493,7 +493,7 @@ _The Refill (```9``` or ```009```) command is not supported through INJECT; use 
 
 The ```PLAY_DOOR_OPEN``` and ```PLAY_DOOR_CLOSED``` commands are only executed if the option **_Enable use of door switches_** in the Web Portal is __unchecked__. 
 
-The [options](#door-sound--door-switches-hardware-settings) for door sounds are honored, except those for switch hardware configuration. Therefore, the sound is played through the TCD if so configured in the Web Portal.<!--In order to make use of [panning](-enable-panning), additional commands for left and right are supported:
+The [options](#door-sound-playback-settings) for door sounds are honored. Therefore, the sound is played through the TCD if so configured in the Web Portal.<!--In order to make use of [panning](-enable-panning), additional commands for left and right are supported:
 - ```PLAY_DOOR_OPEN_L```
 - ```PLAY_DOOR_CLOSED_L```
 - ```PLAY_DOOR_OPEN_R```
@@ -547,7 +547,7 @@ The Dash Gauges have a connector for two door switches. These switches trigger d
 
 For information on wiring, see [here](Hardware.md#door-switches), section "Door switches".
 
-There are several options for door sounds in the Web Portal, please see [here](#door-switches-hardware-settings).
+There are several options for door sounds in the Web Portal, please see [here](#door-switch-hardware-settings).
 
 ## WiFi Power Saving Features
 
@@ -868,21 +868,9 @@ If you want copy settings from one SD card to another, do as follows:
 - After the Dash Gauges have rebooted, power them down, and swap the SD card for your new one.
 - Power-up the Dash Gauges, enter the Web Portal, re-enable _Save secondary settings on SD_, and click "SAVE".
 
-#### <ins>Door Sound / Door Switches Hardware settings</ins>
+#### <ins>Door Sound Playback Settings</ins>
 
-##### &#9193; Enable use of door switches
-
-The Control Board has a connector for two door switches; these switches change state whenever a door is opened or closed. The firmware can play a sound for each such event. To enable the use of those switches (if connected), check this.
-
-This option must be unchecked in order to use the MQTT commands ```PLAY_DOOR_OPEN``` and ```PLAY_DOOR_CLOSED```<!-- or the Dash Board's Door Sound commands-->.
-
-##### &#9193; Switch closes when door is closed
-
-This selects what type of door switch is being used. Check this option if the switch closes contact when the door closes. Leave this option unchecked if the switch opens when the door closes.
-
-##### &#9193; Delay for 'open'/'close'
-
-Depending on the position of the switch and its reaction point, a delay for sound playback might be desired. You can configure delays for the "open" and "close" sound here. Enter the number of milliseconds into the text field; 0 means no delay. The maximum is 5000ms (=5 seconds).
+These options apply to door sound playback in general, regardless of the trigger.
 
 ##### &#9193; Play sound only when TCD is fake-off
 
@@ -907,6 +895,22 @@ If unchecked, a door sound is always played through the TCD.
 If door sounds are played through the TCD, and your TCD's line-out connector is connected to a stereo, you can make use of panning: If this option is checked, the TCD will play a sound for "Door 1" (left) on the left stereo channel only, and "Door 2" (right) on the right stereo channel.
 
 If unchecked, door sounds are always played on both stereo channels.
+
+#### <ins>Door Switch Hardware Settings</ins>
+
+##### &#9193; Enable use of door switches
+
+The Control Board has a connector for two door switches; these switches change state whenever a door is opened or closed. The firmware can play a sound for each such event. To enable the use of those switches (if connected), check this.
+
+This option must be _unchecked_ in order to trigger door sound through MQTT<!-- or the Dash Board-->.
+
+##### &#9193; Switch closes when door is closed
+
+This selects what type of door switch is being used. Check this option if the switch closes contact when the door closes. Leave this option unchecked if the switch opens when the door closes.
+
+##### &#9193; Delay for 'open'/'close'
+
+Depending on the position of the switch and its reaction point, a delay for sound playback might be desired. You can configure delays for the "open" and "close" sound here. Enter the number of milliseconds into the text field; 0 means no delay. The maximum is 5000ms (=5 seconds).
 
 ##### &#9193; "Door 2" pin
 
