@@ -38,9 +38,9 @@ For information on updating the firmware of your Dash Gauges, see [here](#firmwa
 
 Version 2.01 will be released in the first week of January 2027. Installing 2.00 in the meantime is recommended to simplify the update process to 2.01.
 <!--
-- A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for remote controlling the Dash Gauges is introduced.
+- A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for operating the Dash Gauges is introduced.
 - Support for TCD "Dialogs" was added.
-- The "Empty" alarm can now be suppressed after a BTTFN-wide TT until after a fake power cycle or an optional and configurable delay.
+- The "Empty" alarm can now be suppressed after a network-wide time travel until after a fake power cycle or delayed by an optional and configurable time.
 - MQTT Door Sound commands now can use panning through the TCD (PLAY_DOOR_xxx_R/PLAY_DOOR_xxx_L)
 - More robost WiFi connect process when all props are powered on at the same time and in case of DHCP timeouts.
 - Future firmware updates can be done through SD card, without WiFi.
@@ -264,7 +264,7 @@ The Dash Board is a page on the Web Portal that allows controlling many of the D
 Remarks:
 - A red "X" after clicking a button means a feature is unavailable at the time or the action failed.
 - If you see a padlock and a "reload" symbol, the Dash Board is locked and you need to reload the page in order to unlock it. 
-- Door sound: These commands are disabled if actual door switches are used. Also, all playback options are honored, which means a sound won't play if, for instance, the "Play only if TCD is fake-off" option is set and the TCD is not fake-off.
+- Door sound: These commands are disabled if actual door switches are used. Also, all [playback options](#door-sound-playback-settings) are honored, which means a sound won't play if, for instance, the _Play sound only when TCD is fake-off_ option is set and the TCD is not fake-off.
 -->
 
 ## Connecting a Time Circuits Display
@@ -494,7 +494,7 @@ _The Refill (```9``` or ```009```) command is not supported through INJECT; use 
 
 The ```PLAY_DOOR_OPEN``` and ```PLAY_DOOR_CLOSED``` commands are only executed if the option **_Enable use of door switches_** in the Web Portal is __unchecked__. 
 
-The [options](#door-sound-playback-settings) for door sounds are honored. Therefore, the sound is played through the TCD if so configured in the Web Portal. 
+The [options](#door-sound-playback-settings) for door sounds are honored. Therefore, the commands might not play a sound when the _Play only if TCD is fake-off_ option is set and the TCD is not fake-off. Also, the sound is played through the TCD if so configured. 
 <!-- In order to make use of [panning](#-enable-panning), additional commands for left and right are supported:
 - ```PLAY_DOOR_OPEN_L```
 - ```PLAY_DOOR_CLOSED_L```
@@ -724,13 +724,9 @@ See [here](#wifi-power-saving-features).
 
 After a time travel, the plutonium is depleted, and the chamber needs to be refilled. This timer allows for an automatic "Refill" after the given number of seconds; 0 means never. In the latter case, a manual Refill is in order: Either flip the side switch or enter ```009``` on the TCD (if connected wirelessly).
 
-##### &#9193; Mute 'empty' alarm timer
+##### &#9193; Timer to mute 'empty' alarm
 
 The "empty" alarm's sound can be annoying if played for longer periods. This timer allows to mute it after the given number of seconds. 0 means never.
-
-##### &#9193; Play TCD-alarm sounds
-
-If a TCD is connected via BTTFN or MQTT, the Dash Gauges visually signals when the TCD's alarm sounds. If you want to play an alarm sound, check this option.
 
 ##### &#9193; Screen saver timer
 
@@ -838,9 +834,25 @@ If this option is checked, and your TCD is equipped with a fake power switch, th
 
 If this option is checked, and your TCD goes into night mode, the Dash Gauges will activate the Screen Saver with a very short timeout, and reduce its audio volume.
 
+##### &#9193; Play sound on TCD alarm
+
+If a TCD is connected via BTTFN or MQTT, the Dash Gauges visually signals when the TCD's alarm sounds. If you want to play an alarm sound, check this option.
+
 ##### &#9193; TT button triggers BTTFN-wide Time Travel
 
 <!-- remove-->If the dash gauges are connected to a TCD through BTTFN, this option allows to trigger a synchronized time travel on all BTTFN-connected devices when pressing the _Time Travel_ button, just as if the Time Travel was triggered by the TCD. If this option is unchecked, pressing the _Time Travel_ button only triggers a Time Travel sequence on the Dash Gauges.
+
+<!--
+##### &#9193; Suppress/Delay 'empty' alarm after time-travel
+
+If this option is unchecked (which is the default), the "empty" alarm will sound immediately after a time travel.
+
+If this option is checked, the alarm will either not sound at all, or be delayed. If the configured delay is 0, the alarm is permanently suppressed. Otherwise it will sound after the delay ran out.
+
+The alarm will, however, go off after a fake-power-cycle. This happens regardless of the configured delay.
+
+Note that this option only applies to alarms as a result of network-wide time travels. It does not apply to other triggers of an "empty" alarm such as stand-alone time travel, the Side Switch, the Dash Board or MQTT.
+-->
 
 #### <ins>Settings for wired connections</ins>
 
