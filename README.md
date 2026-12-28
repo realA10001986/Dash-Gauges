@@ -264,6 +264,7 @@ The Dash Board is a page on the Web Portal that allows controlling many of the D
 Remarks:
 - A red "X" after clicking a button means a feature is unavailable at the time or the action failed.
 - If you see a padlock and a "reload" symbol, the Dash Board is locked and you need to reload the page in order to unlock it. 
+- Door sound: These commands are disabled if actual door switches are used. Also, all playback options are honored, which means a sound won't play if, for instance, the "Play only if TCD is fake-off" option is set and the TCD is not fake-off.
 -->
 
 ## Connecting a Time Circuits Display
