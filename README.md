@@ -585,9 +585,9 @@ To update the firmware of your Dash Gauges
 <!--
 <details>
 <summary>Firmware update without WiFi</summary>
-You can also update the firmware of your Dash Gauges without using WiFi, by means of an SD card. <i>Your Dash Gauges must be running firmware 2.01 or later for this procedure.</i>
-- Copy the firmware file to the SD card and rename it to __dgfw.bin__,
-- put the card in the slot and power up.
+You can also update the firmware of your Dash Gauges without using WiFi, by means of an SD card. <i>Your Dash Gauges must be running firmware 2.01 or later for this procedure.</i><br>
+- Copy the firmware file to the SD card and rename it to <b>dgfw.bin</b>,<br>
+- put the card in the slot and power up.<br>
 </details>
 -->
 
