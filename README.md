@@ -402,7 +402,7 @@ Afterwards, the Dash Gauges and the TCD can communicate wirelessly and
      <td align="left"><code>9090</code></td>
     </tr>
    <tr>
-     <td align="left">Select volume for <a href="dialogs">Dialogs</a></td>
+     <td align="left">Select volume for Dialogs</td>
      <td align="left"><code>9800</code> - <code>9820</code></td>
     </tr>
     <tr>
@@ -847,7 +847,7 @@ The alarm will, however, go off after a fake-power-cycle. This happens regardles
 
 Note that this option only applies to alarms as a result of network-wide time travels. It does not apply to other triggers of an "empty" alarm such as stand-alone time travel, the Side Switch, the Dash Board or MQTT.
 
-See also [Auto-Refill Timer](#) and [Timer to mute 'empty' alarm]().
+See also [Auto-Refill Timer](#-auto-refill-timer) and [Timer to mute 'empty' alarm](#-timer-to-mute-empty-alarm).
 
 #### <ins>Settings for wired connections</ins>
 
