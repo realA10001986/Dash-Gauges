@@ -1,7 +1,7 @@
 /*
  * -------------------------------------------------------------------
  * Dash Gauges Panel
- * (C) 2023-2026 Thomas Winischhofer (A10001986)
+ * (C) 2023-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Dash-Gauges
  * https://dg.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -11,46 +11,42 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 #include "dg_global.h"
@@ -63,7 +59,7 @@
 #include "input.h"
 
 #include "dg_main.h"
-#include "dg_settings.h"
+#include "dg_config.h"
 #include "dg_audio.h"
 #include "dg_wifi.h"
 
@@ -80,9 +76,9 @@ static uint32_t oldCSF = 0;
 // The gauges object
 Gauges gauges = Gauges();
 
-static uint8_t left_gauge_idle = 30;
-static uint8_t center_gauge_idle = 30;
-static uint8_t right_gauge_idle = 60;
+static uint8_t left_gauge_idle = 28;
+static uint8_t center_gauge_idle = 28;
+static uint8_t right_gauge_idle = 65;
 
 static uint8_t left_gauge_empty = 0;
 static uint8_t center_gauge_empty = 0;
@@ -97,7 +93,7 @@ static DGButton sideSwitch = DGButton(SIDESWITCH_PIN,
     false,    // Switch is active HIGH (CB <= 1.03)
     false     // Disable internal pull-up resistor
     #else
-    true,     // Switch is active LOW (CB 1.04)
+    true,     // Switch is active LOW (CB 1.04+)
     true      // Enable internal pull-up resistor (doesn't have one though)
     #endif
 );
@@ -197,6 +193,10 @@ static unsigned long autoMute = 0;
 
 #define ALARM_DELAY 1000
 static unsigned long startAlarmNow = 0;
+
+static bool          sndAlmOnTT = true; // For suppressing alarm after TT
+static unsigned long TTalarmDelay = 0;  // Delay for suppressed alarm (0=never)
+
 #ifdef DG_DBG_BL
 static uint16_t bi = 0;
 #endif
@@ -213,7 +213,8 @@ uint16_t networkP1     = 6600;
 static bool tcdIsBusy  = false;
 int         dgBusy     = 0;
 
-static bool    spdIsNonGPS = false;
+static bool    spdIsGPS    = false;
+static bool    spdIsRoR    = false;
 static int16_t tcdSpeed    = -1;
 static int16_t oldTCDSpeed = -1;
 
@@ -274,17 +275,19 @@ static bool          fpoOld = false;
 
 #define EMPTY_INTERVAL   (832/2)
 static unsigned long emptyAlarmNow = 0;
-
-static bool          FPOffemptyAlarm = false;
-static unsigned long FPOffemptyAlarmNow = 0;
+static unsigned long emptyNow = 0;
 
 static int           mprengauge = -1;
 static bool          mprengaugetouched = false;
+
+static unsigned long pdsNow = 0;
+static int16_t       pdsSeg[3] = { 0 };
 
 // BTTF network
 #define BTTFN_VERSION              1
 #define BTTFN_SUP_MC            0x80
 #define BTTFN_SUP_ND            0x40
+#define BTTFN_SUP_DB            0x20
 #define BTTF_PACKET_SIZE          48
 #define BTTF_DEFAULT_LOCAL_PORT 1338
 #define BTTFN_POLL_INT          1200
@@ -313,6 +316,7 @@ static bool          mprengaugetouched = false;
 #define BTTFN_NOT_VSR_CMD  12
 #define BTTFN_NOT_SPD      15
 #define BTTFN_NOT_INFO     16
+#define BTTFN_NOT_PDS      17
 #define BTTFN_NOT_DATA     128 // bit only, not value
 #define BTTFN_REMCMD_DOOR      100
 #define BTTFN_REMCMD_KEEPALIVE 101
@@ -329,6 +333,7 @@ static bool          mprengaugetouched = false;
 #define BTTFN_TCDI1_OFF     0x0008
 #define BTTFN_TCDI1_NM      0x0010
 #define BTTFN_TCDI2_BUSY    0x0001
+uint32_t             (*t)(uint8_t *, uint32_t, uint32_t);
 static const uint8_t BTTFUDPHD[4] = { 'B', 'T', 'T', 'F' };
 static bool          useBTTFN = false;
 static WiFiUDP       bttfUDP;
@@ -409,7 +414,7 @@ static bool switchMusicFolder(uint8_t nmf, bool isSetup = false);
 
 static void startEmptyAlarm();
 static void stopEmptyAlarm();
-static bool checkGauges();
+static bool checkGauges(bool doAlarm = true);
 
 static void gauge_lights_on();
 static void gauge_lights_off();
@@ -451,7 +456,7 @@ static void refill_plutonium();
 static bool set_empty();
 static void scra();
 
-static void volWasChanged();
+static void play_dvolchg();
 static void waitAudioDone();
 
 static uint8_t restrict_gauge_idle(int val, int minimum, int maximum, uint8_t def);
@@ -468,12 +473,6 @@ static void bttfn_loop_quick();
 
 void main_boot()
 {
-    while(millis() - powerupMillis < 100) {
-        delay(10);
-    }
-
-    // Some init
-
     // Preliminarily set optional TT-OUT to LOW
     #ifdef HAVE_DOORSWITCH
     pinMode(DOOR2_SWITCH_PIN, OUTPUT);
@@ -582,10 +581,15 @@ void main_setup()
     gauges.setBinGaugeThreshold(2, atoi(settings.rThreshold));
 
     // Other options
+    sndAlmOnTT = !evalBool(settings.SEA);
+    temp = atoi(settings.SEAdelay);
+    if(temp < 0) temp = 0;
+    else if(temp > 360) temp = 360;
+    TTalarmDelay = temp * 1000;
     ssDelay = ssOrigDelay = atoi(settings.ssTimer) * 60 * 1000;    
     useNM = evalBool(settings.useNM);
     useFPO = evalBool(settings.useFPO);
-    bttfnTT = evalBool(settings.bttfnTT);
+    bttfnTT = true; //evalBool(settings.bttfnTT);
 
     #ifdef HAVE_DOORSWITCH
     dsPlay = evalBool(settings.dsPlay);
@@ -648,18 +652,21 @@ void main_setup()
     #ifdef DG_DBG
     Serial.println("Probing for audio files on SD");
     #endif
-    if(check_allow_CPA()) {
+    if(check_NSPA()) {
         showWaitSequence();
         dgBusy = 1;  // Force MP "off" state, if state happens to be sent
         if(prepare_install_sp()) {
+            int oldVol = aud_state.curVolume;
+            if(!oldVol) aud_state.curVolume = DEFAULT_VOLUME;
             play_file("/_installing.mp3", PA_ALLOWSD);
             waitAudioDone();
+            aud_state.curVolume = oldVol;
         }
         do_install_sp();
         // We never return here. The ESP is rebooted.
     }
 
-    if(!haveAudioFiles) {
+    if(!haveSoundPack) {
         #ifdef DG_DBG
         Serial.println("Current audio data not installed");
         #endif
@@ -767,11 +774,8 @@ void main_loop()
             // Power off:
             csf |= CSF_OFF;
 
-            // Backup "empty" alarm state
-            FPOffemptyAlarm = !!(csf & CSF_EMPTYALM);
-            FPOffemptyAlarmNow = emptyAlarmNow;
-
-            csf &= ~(CSF_TT|CSF_ST|CSF_STARTALM|CSF_EALM|CSF_REFILL|CSF_REFILLWA);
+            // Clear all sequences
+            csf &= ~(CSF_TT|CSF_EXTTT|CSF_ST|CSF_STARTALM|CSF_EALM|CSF_DELAYEDALM|CSF_REFILL|CSF_REFILLWA);
 
             stopEmptyAlarm();
             gauges.off(); 
@@ -795,12 +799,12 @@ void main_loop()
             #endif
 
             // Check if autoRefill timer ran out during our "off" period
-            if(autoRefill && FPOffemptyAlarm && (millis() - FPOffemptyAlarmNow >= autoRefill)) {
+            if(autoRefill && (csf & CSF_EMPTY) && (millis() - emptyNow >= autoRefill)) {
                 // If so, refill
                 gauges.setValuePercent(0, left_gauge_idle);
                 gauges.setValuePercent(1, center_gauge_idle);
                 gauges.setValuePercent(2, right_gauge_idle);
-                FPOffemptyAlarm = false;   
+                csf &= ~CSF_EMPTY;
             }
 
             ssRestartTimer();
@@ -874,11 +878,15 @@ void main_loop()
             gauges.UpdateAll();
         }
         if(!(csf & (CSF_TT|CSF_ST|CSF_STARTALM|CSF_REFILL|CSF_REFILLWA))) {
-            if(autoRefill && (csf & CSF_EMPTYALM) && (millis() - emptyAlarmNow >= autoRefill)) {
+            if((csf & CSF_EMPTY) && autoRefill &&  (millis() - emptyNow >= autoRefill)) {
                 refill_plutonium();
             }
             if(autoMute && playingEmpty && (millis() - emptyAlarmNow >= autoMute)) {
                 stopAudioAtLoopEnd();
+            }
+            if((csf & CSF_DELAYEDALM) && (millis() - emptyNow >= TTalarmDelay)) {
+                csf &= ~CSF_DELAYEDALM;
+                startEmptyAlarm();
             }
         }
     }
@@ -891,7 +899,7 @@ void main_loop()
         if(isSSwitchChange) {       // don't care about isSSwitchPressed
             if(ssActive) {
                 ssEnd();
-            } else if(csf & CSF_EMPTYALM) {
+            } else if(csf & CSF_EMPTY) {
                 refill_plutonium();
             } else {
                 if(set_empty()) {
@@ -924,7 +932,7 @@ void main_loop()
     
     if(dsPlay && isDSwitchChange) {
         dsOpen = (isDSwitchPressed != dsCloseOnClose);
-        if(!dsPlayO || doorTCDFPO) {
+        if(check_only_when_tcd_off()) {
             unsigned long del = dsOpen ? dsDelay : dsDelayC;
             if(!bttfn_send_door(dsOpen, 1, del)) {
                 if(!(csf & CSF_REFILLWA)) {
@@ -944,7 +952,7 @@ void main_loop()
     
     if(dsPlay && isD2SwitchChange) {
         d2sOpen = (isD2SwitchPressed != dsCloseOnClose);
-        if(!dsPlayO || doorTCDFPO) {
+        if(check_only_when_tcd_off()) {
             unsigned long del = d2sOpen ? dsDelay : dsDelayC;
             if(!bttfn_send_door(d2sOpen, 2, del)) {
                 if(!(csf & CSF_REFILLWA)) {
@@ -962,15 +970,17 @@ void main_loop()
         isD2SwitchChange = false;
     }
     
-    // Eval MQTT command
+    // Eval MQTT/DB command
     if(!dsPlay && doPlayDoorSound) {
-        if(!dsPlayO || doorTCDFPO) {
+        if(check_only_when_tcd_off()) {
             // Play with max 500ms delay, otherwise skip - effect is lost
             if(millis() - doPlayDoorSoundNow < 500) {
-                if(!bttfn_send_door(!!(doPlayDoorSound & 0xff), 0, 0)) {
+                bool dop = !!(doPlayDoorSound & 0x01);
+                int  dnm = (doPlayDoorSound >> 1) & 0x03;
+                if(!bttfn_send_door(dop, dnm, 0)) {
                     // Door sound is lowest prio, play_door_snd aborts if sound currently played
                     if(!(csf & CSF_REFILLWA)) {
-                        play_door_snd(1, !!(doPlayDoorSound & 0xff));
+                        play_door_snd(dnm, dop);
                     }
                 }
             }
@@ -1065,7 +1075,7 @@ void main_loop()
             ttBS &= ~DG_BLOCKED;
         } else {
             ssEnd();
-            // unlock gaugeType in Config Portal
+            // unlock gaugeType in Web Portal
             gaugeTypeLocked = false;
         }
     } else if(ttBS & DG_BHELDS) {
@@ -1134,7 +1144,7 @@ void main_loop()
                     // If we are aborted in P0,
                     // the entire TT is over for us.
                     // No need for CheckGauges(), TT init refilled.
-                    csf &= ~(CSF_TTP0|CSF_TT|CSF_EALM);
+                    csf &= ~(CSF_TTP0|CSF_TT|CSF_EXTTT|CSF_EALM);
                     ssRestartTimer();
                     setTTOUT(LOW);
                     isSSwitchChange = false;
@@ -1219,8 +1229,8 @@ void main_loop()
 
                 if(networkAbort || (now - TTstart > P2_ALARM_DELAY)) {
 
-                    csf &= ~(CSF_TTP2|CSF_TT|CSF_EALM);
-                    checkGauges();
+                    csf &= ~(CSF_TTP2|CSF_TT|CSF_EXTTT|CSF_EALM);
+                    checkGauges(sndAlmOnTT);
                     ssRestartTimer();
                     setTTOUT(LOW);
                     isSSwitchChange = false;
@@ -1310,7 +1320,7 @@ void main_loop()
 
                 if(now - TTstart > P2_ALARM_DLY_SA) {
 
-                    csf &= ~(CSF_TTP2|CSF_TT|CSF_EALM);
+                    csf &= ~(CSF_TTP2|CSF_TT|CSF_EXTTT|CSF_EALM);
                     checkGauges();
                     ssRestartTimer();
                     isSSwitchChange = false;
@@ -1344,8 +1354,10 @@ void main_loop()
 
     // Wake up on RotEnc/Remote speed changes; on GPS only if old speed was <=0
     if(tcdSpeed != oldTCDSpeed) {
-        if((!(csf & (CSF_OFF|CSF_TT))) && (spdIsNonGPS || oldTCDSpeed <= 0) && tcdSpeed >= 0) {
-            wakeup();
+        if((!(csf & (CSF_OFF|CSF_TT))) && tcdSpeed >= 0) {
+            if((spdIsGPS && oldTCDSpeed <= 0) || spdIsRoR) {
+                wakeup();
+            }
         }
         oldTCDSpeed = tcdSpeed;
     }
@@ -1373,6 +1385,8 @@ void main_loop()
             BTTFNstartPolling = millis();
             BTTFNstopGrowInt = false;
             BTTFNBootTO = true;
+            stop_seg(0); // Stop dialog segment
+            pdsNow = 0;
         }
     }
 
@@ -1391,6 +1405,21 @@ void main_loop()
         if(volchanged && (now - volchgnow > 10000)) {
             volchanged = false;
             saveCurVolume();
+        }
+    }
+
+    if(pdsNow) {
+        pdsNow = 0;
+        if(!(csf & (CSF_OFF|CSF_TT|CSF_ST|CSF_STARTALM|CSF_REFILL|CSF_REFILLWA))) {
+            ssEnd();
+            if(!pdsSeg[0]) {
+                stop_seg(pdsSeg[1]);
+            } else {
+                uint32_t f = (pdsSeg[0] & 0x0100) ? PA_LOOP : 0;
+                float   vf = (float)((uint16_t)pdsSeg[0] >> 9) / 100.0f;
+                pdsSeg[0] &= 0x00ff;
+                play_file((const char *)pdsSeg, f|PA_SCSEGS|PA_DCSEGS|PA_DIAGVOL|PA_INTRMUS, vf);
+            }
         }
     }
 }
@@ -1423,10 +1452,10 @@ static void timeTravel(bool TCDtriggered, uint16_t P0Dur, uint16_t P1Dur)
     
     if(!TCDtriggered) {
         // If "empty", stand-alone TT is refused
-        if(csf & CSF_EMPTYALM) return;
+        if(csf & CSF_EMPTY) return;
     } else {
         // If "empty" when TCD triggers TT, do a "quick refill"
-        if(csf & CSF_EMPTYALM) {
+        if(csf & CSF_EMPTY) {
             prepareTT();
         }
     }
@@ -1489,13 +1518,29 @@ static void timeTravel(bool TCDtriggered, uint16_t P0Dur, uint16_t P1Dur)
         Serial.printf("P0 duration is %d, P1 %d\n", P0duration, P1Dur);
         #endif
     } else {              
-        // button/MQTT-cmd triggered TT (stand-alone) 
+        // stand-alone
         // (EXTTT cleared above)
+    }
+}
+
+static void global_timetravel()
+{
+    if(csf & CSF_TT) return;
+
+    if(!bttfnTT || !bttfn_trigger_tt()) {
+        timeTravel(false);
     }
 }
 
 static void prepareTT()
 {
+    // Clear here since this is called from two
+    // places, no need to execute this twice
+    doPrepareTT = false;
+
+    // Stop dialog segment
+    stop_seg(0);
+
     ssEnd();
 
     // Abort any running sequences
@@ -1506,6 +1551,8 @@ static void prepareTT()
         csf &= ~CSF_ST;
         gauges.on();
     }
+
+    // Stop "empty" alarm, do a quick refill
 
     stopEmptyAlarm();
 
@@ -1519,24 +1566,20 @@ static void prepareTT()
     gauges.setValuePercent(1, center_gauge_idle);
     gauges.setValuePercent(2, right_gauge_idle);
     gauges.UpdateAll();
-
-    // Clear here since this is called from two
-    // places, no need to execute this twice
-    doPrepareTT = false;
+    csf &= ~(CSF_EMPTY|CSF_DELAYEDALM);
 }
 
 // Wakeup: Sent by TCD upon entering dest date,
-// return from tt, triggering delayed tt via ETT
-// For audio-visually synchronized behavior
-// Also called when GPS/RotEnc speed is changed
+// return from tt, triggering delayed tt via ETT.
+// Also called when GPS/RotEnc/Remote speed is changed
 static void wakeup()
 {
-    // End screen saver
-    ssEnd();
-
     // Clear here since this is called from two
     // places, no need to execute this twice
     doWakeup = false;
+    
+    // End screen saver
+    ssEnd();
 }
 
 static void refill_plutonium()
@@ -1558,6 +1601,7 @@ static void refill_plutonium()
     gauges.setValuePercent(0, left_gauge_idle);
     gauges.setValuePercent(1, center_gauge_idle);
     gauges.setValuePercent(2, right_gauge_idle);
+    csf &= ~(CSF_EMPTY|CSF_DELAYEDALM);
 
     // Abort any running sequences
     csf &= ~(CSF_REFILL|CSF_REFILLWA|CSF_STARTALM|CSF_EALM);
@@ -1607,8 +1651,8 @@ static bool set_empty()
     }
     
     // Set CSF_EMPTYALM here already for checks elsewhere
-    csf |= (CSF_STARTALM|CSF_EMPTYALM);
-    startAlarmNow = millis();
+    csf |= (CSF_STARTALM|CSF_EMPTYALM|CSF_EMPTY);
+    startAlarmNow = emptyNow = millis();
 
     csf &= ~(CSF_REFILL|CSF_REFILLWA);
     
@@ -1730,7 +1774,7 @@ static void execute_remote_command()
                 if(!command) command = DEF_L_GAUGE_IDLE;
                 if(command > left_gauge_empty) {
                     left_gauge_idle = command;
-                    if(!(csf & CSF_EMPTYALM)) {
+                    if(!(csf & CSF_EMPTY)) {
                         gauges.setValuePercent(0, left_gauge_idle);
                         gauges.UpdateAll();
                     }
@@ -1746,7 +1790,7 @@ static void execute_remote_command()
                 if(!command) command = DEF_C_GAUGE_IDLE;
                 if(command > center_gauge_empty) {
                     center_gauge_idle = command;
-                    if(!(csf & CSF_EMPTYALM)) {
+                    if(!(csf & CSF_EMPTY)) {
                         gauges.setValuePercent(1, center_gauge_idle);
                         gauges.UpdateAll();
                     }
@@ -1762,7 +1806,7 @@ static void execute_remote_command()
                 if(!command) command = DEF_R_GAUGE_IDLE;
                 if(command > right_gauge_empty) {
                     right_gauge_idle = command;
-                    if(!(csf & CSF_EMPTYALM)) {
+                    if(!(csf & CSF_EMPTY)) {
                         gauges.setValuePercent(2, right_gauge_idle);
                         gauges.UpdateAll();
                     }
@@ -1778,7 +1822,17 @@ static void execute_remote_command()
                     aud_state.curVolume = command;
                     volWasChanged();
                 }
+                play_volchg();
             }
+
+        } else if(command >= 800 && command <= (800 + VOL_LEVELS - 1)) {
+
+            command -= 800;                       // 800-820: Set dialog volume level
+            if(dialogVol != command) {
+                dialogVol = command;
+                volWasChanged(false);
+            }
+            if(dialogVol > 0) play_dvolchg();
 
         } else if(command >= 501 && command <= 509) {
 
@@ -1820,7 +1874,7 @@ static void execute_remote_command()
             }
         }
 
-    } else if(command < 10000) {                  // 1000-9999 MQTT commands
+    } else if(command < 10000) {                  // 1000-9999 MQTT/DB commands
 
         // All below only when we're ON
         // Commands allowed while off must be handled in mqttCallback()
@@ -1858,28 +1912,28 @@ static void execute_remote_command()
             case 13:
                 stop_key();
                 break;
-            case 15:
-            case 16:
-                {
-                    int oldV = aud_state.curVolume;
-                    if(command == 15) {
-                        if(aud_state.curVolume < VOL_LEVELS - 1) aud_state.curVolume++;
-                    } else {
-                        if(aud_state.curVolume > 0) aud_state.curVolume--;
-                    }
-                    if(oldV != aud_state.curVolume) {
-                        volWasChanged();
-                    }
-                }
+            case 18:
+                #ifdef HAVE_MQTT
+                mp_sendStatus(1);
+                #endif
+                break;
+            case 8999:
+                ssEnd();
+                global_timetravel();
                 break;
             }
         }
 
     } else {
-      
+
+        bool temp = true;
+
         switch(command) {
-        case 53281:                               // 53281: Toggle "update available" signal at boot
-            showUpdAvail = !showUpdAvail;
+        case 53280:                               // 53280: Disable "update available" signal at boot
+            temp = false;
+            // fall through
+        case 53281:                               // 53281: Enable "update available" signal at boot
+            showUpdAvail = temp;
             saveUpdAvail();
             updateConfigPortalUpdValues();
             break;
@@ -1890,7 +1944,7 @@ static void execute_remote_command()
                 esp_restart();
             }
             break;
-        case 317931:                              // 317931: Unlock Gauge Type selection in Config Portal
+        case 317931:                              // 317931: Unlock Gauge Type selection in Web Portal
             gaugeTypeLocked = false;
             ssRestartTimer();
             break;
@@ -1912,7 +1966,7 @@ static void execute_remote_command()
 
 static void say_ip_address()
 {
-    uint8_t a, b, c, d;
+    uint8_t a, b, c, d, sig;
     char ipbuf[16];
     int16_t segList[1+(3*3)+3];
     int j = 1;
@@ -1933,7 +1987,13 @@ static void say_ip_address()
 
     if(!oldVol) aud_state.curVolume = DEFAULT_VOLUME;
                         
-    wifi_getIP(a, b, c, d);
+    switch(wifi_getIP(a, b, c, d)) {
+    case 0:   sig = DSSEQ_WSTA; break;
+    case 1:   sig = DSSEQ_WAP;  break;
+    default:  sig = DSSEQ_WUNK;
+    }
+    emptyLED.specialSignal(sig);
+    
     sprintf(ipbuf, "%d.%d.%d.%d", a, b, c, d);
 
     for(int i = 0; i < strlen(ipbuf); i++) {
@@ -2024,7 +2084,7 @@ void showMPRPrecDone(unsigned int perc)
  * Helpers
  */
 
-static bool checkGauges()
+static bool checkGauges(bool doAlarm)
 {
     if( (gauges.getValuePercent(0) == left_gauge_empty) ||
         (gauges.getValuePercent(1) == center_gauge_empty) ||
@@ -2035,14 +2095,19 @@ static bool checkGauges()
         gauges.setValuePercent(2, right_gauge_empty);
         gauges.UpdateAll();
 
-        startEmptyAlarm();
+        csf |= CSF_EMPTY;
+        emptyNow = millis();
+        if(doAlarm) {
+            startEmptyAlarm();
+        } else if(TTalarmDelay) {
+            csf |= CSF_DELAYEDALM;
+        }
+        
         return false;
     }
 
     return true;
 }
-
-
 
 static void startEmptyAlarm()
 {
@@ -2054,7 +2119,9 @@ static void startEmptyAlarm()
     #endif
     emptyAlarmNow = millis();
     csf |= CSF_EMPTYALM;
-    csf &= ~(CSF_STARTALM|CSF_EALM);  // cancel timed sequence
+
+    // cancel timed sequence
+    csf &= ~(CSF_STARTALM|CSF_EALM|CSF_DELAYEDALM);  
 }
 
 static void stopEmptyAlarm()
@@ -2062,7 +2129,9 @@ static void stopEmptyAlarm()
     if(playingEmpty) stopAudioAtLoopEnd();
     remove_appended_empty();
     emptyLED.stopBlink();
-    csf &= ~(CSF_EMPTYALM|CSF_STARTALM|CSF_EALM);  // cancel startAlarm timed sequence
+
+    // cancel startAlarm or other alarm-related timed sequences
+    csf &= ~(CSF_EMPTYALM|CSF_STARTALM|CSF_EALM|CSF_DELAYEDALM);  
 }
 
 static void gauge_lights_on()
@@ -2109,6 +2178,12 @@ static void play_door_snd(int doorNum, bool isOpen)
             lastDoorNum = doorNum;
         }
     }
+}
+
+bool check_only_when_tcd_off()
+{
+    // Checks "Only if TCD is fake-off" and actual TCD status
+    return (!dsPlayO || doorTCDFPO);
 }
 
 static void dsScan()
@@ -2309,15 +2384,36 @@ void prepareReboot()
  * Others
  */
 
-static void volWasChanged()
+void volWasChanged(bool actualVol)
 {
     volchanged = true;
     volchgnow = millis();
     storeCurVolume();
     updateConfigPortalVolValues();
     #ifdef HAVE_MQTT
-    mp_sendStatus();
+    if(actualVol) mp_sendStatus();
     #endif
+}
+
+void play_volchg()
+{
+    if(playingEmpty)
+        return;
+    if(mpActive)
+        return;
+    if(!audioFreeExpVolChg())
+        return;
+    play_file("/volchg.mp3", PA_VOLCHG|PA_ALLOWSD);
+}
+
+static void play_dvolchg()
+{
+    const int16_t segs[2] = { 1, 30 };
+
+    mp_stop(true);
+    stopAudio();
+                
+    play_file((const char *)segs, PA_SCSEGS|PA_DCSEGS|PA_DIAGVOL|PA_VOLCHG);
 }
 
 static void waitAudioDone()
@@ -2396,13 +2492,18 @@ static bool check_packet(uint8_t *buf)
     return (buf[BTTF_PACKET_SIZE - 1] == a);
 }
 
-void addCmdQueue(uint32_t command)
+bool addCmdQueue(uint32_t command)
 {
-    if(!command) return;
+    if(!command) return false;
+
+    if(commandQueue[iCmdIdx])
+        return false;
 
     commandQueue[iCmdIdx] = command;
     iCmdIdx++;
     iCmdIdx &= 0x0f;
+
+    return true;
 }
 
 static void bttfn_eval_response(uint8_t *buf, bool checkCaps)
@@ -2422,7 +2523,15 @@ static void bttfn_eval_response(uint8_t *buf, bool checkCaps)
     if(buf[5] & 0x02) {
         tcdSpeed = (int16_t)(buf[18] | (buf[19] << 8));
         if(tcdSpeed > 88) tcdSpeed = 88;
-        spdIsNonGPS = !!(buf[26] & (0x80|0x20));    // Speed is from RotEnc or Remote
+        if(!(spdIsRoR = !!(buf[26] & (0x80|0x20)))) {    // Speed is from RotEnc or Remote
+            if((buf[31] & 0x80) && (buf[32] & 0x02)) {
+                spdIsGPS = !!(buf[34] & 0x01);
+            } else {
+                spdIsGPS = true;
+            }
+        } else {
+            spdIsGPS = false;
+        }
     }
 
     if(buf[5] & 0x10) {
@@ -2484,9 +2593,14 @@ static void handle_tcd_notification(uint8_t *buf)
     case BTTFN_NOT_SPD:
         seqCnt = GET32(buf, 12);
         if(seqCnt > bttfnTCDSeqCnt || seqCnt == 1) {
+            spdIsGPS = spdIsRoR =  false;
             switch(buf[8] | (buf[9] << 8)) {
             case BTTFN_SSRC_GPS:
-                spdIsNonGPS = false;
+                spdIsGPS = true;
+                break;
+            case BTTFN_SSRC_ROTENC:
+            case BTTFN_SSRC_REM:
+                spdIsRoR = true;
                 break;
             case BTTFN_SSRC_P1:
                 // If packets come out-of-order, we might
@@ -2496,7 +2610,7 @@ static void handle_tcd_notification(uint8_t *buf)
                 if(!(csf & CSF_TT)) return;
                 // fall through
             default:
-                spdIsNonGPS = true;
+                break;
             }
             tcdSpeed = (int16_t)(buf[6] | (buf[7] << 8));
             if(tcdSpeed > 88) tcdSpeed = 88;
@@ -2582,6 +2696,12 @@ static void handle_tcd_notification(uint8_t *buf)
             }
             tcdIsBusy = !!(tcdi2 & BTTFN_TCDI2_BUSY);
         }
+        break;
+    case BTTFN_NOT_PDS:
+        pdsNow = millisNonZero();
+        pdsSeg[0] = (int16_t)((buf[7] << 8) | buf[6]);
+        pdsSeg[1] = (int16_t)((buf[9] << 8) | buf[8]);
+        pdsSeg[2] = (int16_t)((buf[11] << 8) | buf[10]);
         break;
     }
 }
@@ -2712,8 +2832,9 @@ static void BTTFNPreparePacketTemplate()
 
     BTTFUDPTBuf[10+13] = BTTFN_TYPE_PCG;
 
-    // Version, MC-marker, ND-marker
-    BTTFUDPTBuf[4] = BTTFN_VERSION | BTTFN_SUP_MC | BTTFN_SUP_ND;
+    // Version, MC-marker, ND-marker, DC-marker
+    BTTFUDPTBuf[4] = BTTFN_VERSION | BTTFN_SUP_MC | BTTFN_SUP_ND | BTTFN_SUP_DB;
+    BTTFUDPTBuf[39] = checkDC();
 }
 
 static void BTTFNPreparePacket()
@@ -2836,7 +2957,7 @@ static bool bttfn_trigger_tt()
 }
 
 static bool bttfn_send_command(uint8_t cmd, uint8_t p1, uint8_t p2)
-{       
+{
     if(!bttfn_connected())
         return false;
 
@@ -2867,6 +2988,10 @@ static bool bttfn_send_command(uint8_t cmd, uint8_t p1, uint8_t p2)
 static bool bttfn_send_door(bool doorOpen, int doorNum, unsigned long del)
 {
     if(!TCDSupportsCMDDOOR || !doorTCD || tcdIsBusy || (dsPlayTCDO && !tcdFPO))
+        return false;
+
+    // If TCD-controlled TT active, don't bother the TCD with door sounds
+    if(csf & CSF_EXTTT)
         return false;
 
     if(!doorTCDS) doorNum = 0;

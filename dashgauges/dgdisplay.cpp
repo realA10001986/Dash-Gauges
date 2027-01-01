@@ -1,7 +1,7 @@
 /*
  * -------------------------------------------------------------------
  * Dash Gauges Panel
- * (C) 2023-2026 Thomas Winischhofer (A10001986)
+ * (C) 2023-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Dash-Gauges
  * https://dg.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -11,46 +11,42 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 #include "dg_global.h"
@@ -65,7 +61,7 @@
  * 
  * The first three items are:
  * - id: An ID that identifies the gauge type. Must be unique per table.
- * - name: The name of the gauge type for display in the Config Portal   
+ * - name: The name of the gauge type for display in the Web Portal   
  * - connection type:
  * 
  * DGD_TYPE_MCP4728: 
@@ -107,7 +103,7 @@
  * Control Board, only one GPIO pin is reserved for digital gauges, so they all use
  * the same. Custom variations of that board could allow different ones.
  * 
- * For digital gauges, there is a "Threshold" setting in the Config Portal.
+ * For digital gauges, there is a "Threshold" setting in the Web Portal.
  * This defines the "virtual percentage" (0% being the left end of the scale, 100% 
  * being the right end of the scale) at which the gauge should switch from "full" 
  * to "empty" in animations. This value depends on the speed of pointer movement: 
@@ -216,7 +212,7 @@ static volatile uint8_t  _specialsignum = 0;
 static volatile uint8_t  _specialidx = 0;
 static volatile int16_t  _specialticks = 0;
 
-static const DRAM_ATTR uint8_t _specialArray[DGSEQ_MAX][64] = {
+static const DRAM_ATTR uint8_t _specialArray[DGSEQ_MAX][40] = {
     {                                               // 1: Please update sound-pack ("SOS")
       SS_ONESHOT,
       1, 15, 0, 15, 1, 15, 0, 15, 1, 15, 0, 15,
@@ -246,6 +242,21 @@ static const DRAM_ATTR uint8_t _specialArray[DGSEQ_MAX][64] = {
       1, 10, 0, 10, 1, 10, 0, 10, 1, 10, 0, 10,
       SS_END
     },
+    {                                               // 6: WiFi in AP mode
+      SS_ONESHOT,
+      1, 20, 0, 100,
+      SS_END
+    },
+    {                                               // 7: WiFi in STA mode
+      SS_ONESHOT,
+      1, 20, 0, 20, 1, 20, 0, 100,
+      SS_END
+    },
+    {                                               // 8: WiFi in unknown mode
+      SS_ONESHOT,
+      1, 20, 0, 20, 1, 20, 0, 20, 1, 20, 0, 100,
+      SS_END
+    }
 };
 
 // ISR: "Empty" LED blinking

@@ -1,7 +1,7 @@
 /*
  * -------------------------------------------------------------------
  * Dash Gauges Panel
- * (C) 2023-2026 Thomas Winischhofer (A10001986)
+ * (C) 2023-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Dash-Gauges
  * https://dg.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -11,62 +11,57 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 #include "dg_global.h"
 
 #include <Arduino.h>
-#include "src/SD/SD.h"
+#include "src/SD/SD-new.h"
 #include <FS.h>
-
-#include "AudioFileSourceLoop.h"
-#include "AudioGeneratorWAVLoop.h"
 
 #include "src/ESP8266Audio/AudioGeneratorMP3.h"
 #include "src/ESP8266Audio/AudioOutputI2S.h"
 
+#include "dg_audio_lib.h"
+
 #include "dg_main.h"
-#include "dg_settings.h"
+#include "dg_config.h"
 #include "dg_audio.h"
 #include "dg_wifi.h"
 
@@ -90,6 +85,7 @@ Aud_State  aud_state  = { .state = 0, .curVolume = DEFAULT_VOLUME, .curTrack = 0
 #ifdef HAVE_MQTT
 Aud_State  mpOldState = { .state = -1 };
 #endif
+uint8_t dialogVol = DEFAULT_DIAGVOL;
 
 static const float volTable[VOL_LEVELS] = {
     0.00f, 0.02f, 0.04f, 0.06f,
@@ -103,7 +99,7 @@ static const float volTable[VOL_LEVELS] = {
 static uint32_t g(uint32_t a, int o) { return a << (PA_MASKA - o); }
 
 static float    curVolFact = 1.0f;
-static bool     dynVol     = true;
+static bool     dynVol = false, curChkNM = true;
 static int      sampleCnt = 0;
 
 bool            playingEmpty = false;
@@ -113,12 +109,18 @@ static char     eess[] = "0123";
 static int      eecnt = 0;
 uint16_t        key_playing = 0;
 
+uint32_t        seg_playing = 0;
+uint32_t        vch_playing = 0;
+
 bool            playingDoor = false;
 
-#define SC_VER 1
+#define SC_VER 2
+#define DC_VER 1
 static const char     sc_fn[] = "/SC.bin";
 static const uint32_t sc_magic = (SC_VER << 24) | 0x434344;
-static AudioFileSourceLoop *srcSC = NULL;
+static const char     dc_fn[] = "/DC.bin";
+static const uint32_t dc_magic = (DC_VER << 24) | 0x43434d;
+static AudioFileSourceLoop *srcSC = NULL, *srcDC = NULL;
 static int16_t        segList[31];
 
 static char     append_audio_file[256];
@@ -128,6 +130,7 @@ static bool     appendFile = false;
 
 int             mfstatus[10] = { 0 };
 
+#define HHS_LU_COMPL 0x80000000
 static char     keySnd[] = "/key3.mp3";   // not const
 static uint32_t haveKeySnd = 0;
 
@@ -181,22 +184,33 @@ void audio_setup()
 
     // MusicPlayer init
     // done in main_setup()
-    
-    // Check for keyX sounds to avoid unsuccessful file-lookups every time
-    for(int i = 1, bm = 1 << 8; i < 10; i++, bm <<= 1) {
-        keySnd[4] = '0' + i;
-        if(check_file_SD(keySnd)) haveKeySnd |= bm;
-    }
 
-    for(int i = 0; i < 10; i++) {
-        mfstatus[i] = mp_checkForFolder(i);
-    }
+    // Check for sound files to avoid unsuccessful file-lookups later
+    audio_lookup_files();
 
     checkForSC();
 
     makeEES();
 
     audioInitDone = true;
+}
+
+void audio_lookup_files()
+{
+    if(!(haveKeySnd & HHS_LU_COMPL)) {
+
+        haveKeySnd |= HHS_LU_COMPL;
+
+        // Check for keyX sounds to avoid unsuccessful file-lookups every time
+        for(int i = 1, bm = 1 << 8; i < 10; i++, bm <<= 1) {
+            keySnd[4] = '0' + i;
+            if(check_file_SD(keySnd)) haveKeySnd |= bm;
+        }
+    
+        for(int i = 0; i < 10; i++) {
+            mfstatus[i] = mp_checkForFolder(i);
+        }
+    }
 }
 
 /*
@@ -209,7 +223,7 @@ void audio_loop()
         if(!mp3->loop()) {
             mp3->stop();
             playingEmpty = playingDoor = false;
-            key_playing = 0;
+            key_playing = seg_playing = 0;
             if(appendFile) {
                 play_file(append_audio_file, append_flags, append_vol);
             } else if(mpActive) {
@@ -226,7 +240,7 @@ void audio_loop()
         if(!wav->loop()) {
             wav->stop();
             playingEmpty = playingDoor = false;
-            key_playing = 0;
+            key_playing = seg_playing = 0;
             if(appendFile) {
                 play_file(append_audio_file, append_flags, append_vol);
             } else if(mpActive) {
@@ -269,7 +283,7 @@ static int32_t skipID3(uint8_t *buf)
 
 static void audioCancel()
 {
-    key_playing = 0;
+    key_playing = seg_playing = 0;
     playingEmpty = playingDoor = false;
 }
 
@@ -289,13 +303,11 @@ static void setupLoopAndBegin(AudioFileSourceLoop *src, uint32_t flags)
     uint8_t buf[10];
 
     buf[0] = 0;
-
-    src->setEndPos(0);
     
     src->setPlayLoop(!!(flags & PA_LOOP));
 
     if(flags & PA_WAV) {
-        if(audioBegin(src, wav)) { //wav->begin(src, out);
+        if(audioBegin(src, wav)) {
             src->setStartPos(wav->startPos);  // Yes, AFTER begin! Need wav->startPos!
         }
     } else {
@@ -310,12 +322,13 @@ static void setupLoopAndBegin(AudioFileSourceLoop *src, uint32_t flags)
             src->seek(pos, SEEK_SET);
         }
         src->setStartPos(pos);
-        audioBegin(src, mp3); //mp3->begin(src, out);
+        audioBegin(src, mp3);
     }
 }
 
 void play_file(const char *audio_file, uint32_t flags, float volumeFactor)
 {
+    int vb;
     #ifdef HAVE_MQTT
     bool mpWasActive = false;
     #endif
@@ -347,21 +360,35 @@ void play_file(const char *audio_file, uint32_t flags, float volumeFactor)
     }
 
     curVolFact = volumeFactor;
-    dynVol     = !!(flags & PA_DYNVOL);
+
+    vb = aud_state.curVolume;
+    if(flags & PA_DIAGVOL) {
+        dynVol = curChkNM = false;
+        aud_state.curVolume = dialogVol;
+    } else {
+        dynVol   = !!(flags & PA_DYNVOL);
+        curChkNM = !(flags & PA_IGNNM);  // Yes, !
+    }
+    out->SetGain(getVolume());
+    aud_state.curVolume = vb;
 
     playingEmpty = !!(flags & PA_ISEMPTY);
     playingEmptyEnds = false;
     playingDoor = !!(flags & PA_DOOR);
     key_playing = flags & 0x1ff00;
-    
-    out->SetGain(getVolume());
+    seg_playing = (flags & PA_SCSEGS) ? (flags & PA_DCSEGS) : 0;
+    vch_playing  = (flags & PA_VOLCHG);
 
     if(flags & PA_SCSEGS) {
+        AudioFileSourceLoop *ct;
+        const char *cfn;
         for(int i = 0; i <= ((const int16_t *)audio_file)[0] && i <= 30; i++) {
             segList[i] = ((const int16_t *)audio_file)[i];
         }
-        if(srcSC && srcSC->open_c(sc_fn, (const int16_t *)segList)) {
-            audioBegin(srcSC, mp3); //mp3->begin(srcSC, out);
+        if(flags & PA_DCSEGS) { ct = srcDC; cfn = dc_fn; ct->setPlayLoop(!!(flags & PA_LOOP)); }
+        else {                  ct = srcSC; cfn = sc_fn; ct->setPlayLoop(false); }
+        if(ct && le(ct) && ct->open_c(cfn, (const int16_t *)segList)) {
+            audioBegin(ct, mp3);
         } else {
             audioCancel();
         }
@@ -403,6 +430,11 @@ void play_empty()
 //{
 //    append_file("/empty.wav", PA_LOOP|PA_INTRMUS|PA_ALLOWSD|PA_DYNVOL|PA_WAV|PA_ISEMPTY, 0.6f);
 //}
+
+bool have_key_sound(int k)
+{
+    return !!(haveKeySnd & (1 << (7+k)));
+}
 
 void play_key(int k, bool stopOnly)
 {
@@ -461,13 +493,37 @@ static float getVolume()
 
     vol_val *= curVolFact;
 
-    if(csf & CSF_NM) vol_val *= 0.3f;
+    if(curChkNM && (csf & CSF_NM)) vol_val *= 0.3f;
       
     // Do not totally mute
     // 0.02 is the lowest audible gain
     if(vol_val < 0.02f) vol_val = 0.02f;
 
     return vol_val;
+}
+
+/*
+ * External volume setters
+ */
+ 
+bool inc_vol()
+{
+    if(aud_state.curVolume == VOL_LEVELS - 1) 
+        return false;
+
+    aud_state.curVolume++;
+
+    return true;
+}
+
+bool dec_vol()
+{
+    if(aud_state.curVolume == 0) 
+        return false;
+        
+    aud_state.curVolume--;
+
+    return true;
 }
 
 /*
@@ -483,16 +539,30 @@ static void checkForSC()
 {
     unsigned int sps = 0;
     uint32_t tbuf[3];
-    bool srcMedium;
+    int srcMedium = -1;
     
     if((sps = check_file_len(sc_fn, srcMedium, (uint8_t *)&tbuf[0], 12))) {
         if((tbuf[0] == sc_magic) && (tbuf[1] == (sps ^ sc_magic))) {
-            if(srcMedium) srcSC = myFS0L;
-            else          srcSC = mySD0L;
+            if(srcMedium) srcSC = mySD0L;
+            else          srcSC = myFS0L;
+        }
+    }
+
+    srcMedium = 1;
+    if((sps = check_file_len(dc_fn, srcMedium, (uint8_t *)&tbuf[0], 12))) {
+        if((tbuf[0] == dc_magic) && (tbuf[1] == (sps ^ dc_magic))) {
+            if(srcMedium) srcDC = mySD0L;
         }
     }
 }
 
+uint8_t checkDC()
+{
+    if(srcDC) {
+        return DC_VER;
+    }
+    return 0;
+}
 
 bool checkAudioDone()
 {
@@ -506,6 +576,12 @@ bool checkMP3Running()
     return false;
 }
 
+bool audioFreeExpVolChg()
+{
+    if(vch_playing) return true;
+    return checkAudioDone();
+}
+
 void stopAudio()
 {
     if(mp3->isRunning()) {
@@ -515,8 +591,7 @@ void stopAudio()
         wav->stop();
     }
     appendFile = false;   // Clear appended, stop means stop.
-    playingEmpty = playingDoor = false;
-    key_playing = 0;
+    audioCancel();
 }
 
 void stopAudioAtLoopEnd()
@@ -530,14 +605,24 @@ void stopAudioAtLoopEnd()
     playingEmptyEnds = true;
 }
 
-bool stop_key()
+void stop_key()
 {
     if(key_playing) {
         mp3->stop();
         key_playing = 0;
-        return true;
     }
-    return false;
+}
+
+void stop_seg(int16_t s)
+{
+    if(seg_playing) {
+        if(s) {
+            srcDC->setPlayLoop(false);
+        } else {
+            mp3->stop();
+            seg_playing = 0;
+        }
+    }
 }
 
 void makeEES()
