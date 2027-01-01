@@ -25,7 +25,7 @@ Firmware features include
 - support for [door switches](#door-switches) for playing sounds when opening/closing the car doors, optionally through the TCD (and hence through your stereo)
 - [wireless communication](#bttf-network-bttfn) with [Time Circuits Display](https://circuitsetup.us/product/complete-time-circuits-display-kit/); used for synchronized time travels, alarm, night mode, fake power and remote control through TCD keypad
 - [music player](#the-music-player): Play mp3 files located on an SD card [requires TCD connected wirelessly or HA/MQTT for control]
-- advanced network-accessible [Web Portal](#the-web-portal) for <!--remote control and-->setup (http://gauges.local)
+- advanced network-accessible [Web Portal](#the-web-portal) for remote control and setup (http://gauges.local)
 - [Home Assistant](#home-assistant--mqtt) (MQTT) support
 - built-in OTA installer for firmware updates and audio files
 - &#128007; &#129370; &#129370; &#127381;
@@ -36,15 +36,12 @@ For information on updating the firmware of your Dash Gauges, see [here](#firmwa
 
 #### What's new in version 2.01?
 
-Version 2.01 will be released in the first week of January 2027. Installing 2.00 in the meantime is recommended to simplify the update process to 2.01.
-<!--
 - A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for operating the Dash Gauges is introduced.
 - Support for TCD "Dialogs" was added.
 - The "Empty" alarm can now be suppressed after a network-wide time travel until after a fake power cycle or delayed by an optional and configurable time.
 - MQTT Door Sound commands now can use panning through the TCD (PLAY_DOOR_xxx_R/PLAY_DOOR_xxx_L)
 - More robost WiFi connect process when all props are powered on at the same time and in case of DHCP timeouts.
 - Future firmware updates can be done through SD card, without WiFi.
--->
 
 #### What's new in 2.00
 
@@ -68,13 +65,11 @@ The second step is to establish access to the configuration website ("Web Portal
 - Connect your computer or handheld device to the WiFi network "DG-AP".
 - Navigate your browser to http://gauges.local or http://192.168.4.1 to enter the Web Portal.
 
-<!--
 #### Firmware Update
 
 If your factory-fresh Dash Gauges came without an SD card, the next step is to update the Dash Gauges' firmware. This step is required because the firmware contains audio data that does not fit entirely into the device's built-in flash memory and needs to be installed on the SD card.
 
 The firmware update process is straight forward and only consists of uploading a file through the Web Portal. Please see [here](#firmware-installation--firmware-update) for instructions.
--->
 
 ### Connecting to a WiFi network
 
@@ -138,7 +133,7 @@ After completing WiFi setup, your Dash Gauges are ready for use; you can also co
 
 ## The Web Portal
 
-The "Web Portal" is the Dash Gauges' configuration web site. <!-- It features a Dash Board for remote control and provides pages to configure your Dash Gauges. -->
+The "Web Portal" is the Dash Gauges' configuration web site. It features a Dash Board for remote control and provides pages to configure your Dash Gauges.
 
 | ![The Web Portal](img/cpm.png) |
 |:--:| 
@@ -252,7 +247,6 @@ See [here](#tcd-remote-command-reference) and [here](#control-the-dash-gauges-vi
 
 While the music player is playing music, other sound effects are disabled/muted. Initiating a time travel stops the music player. The TCD-triggered alarm will, if so configured, sound and stop the music player.
 
-<!--
 ## The Dash Board
 
 The Dash Board is a page on the Web Portal that allows controlling many of the Dash Gauges' features, such as triggering a Time Travel, playing sequences, controlling the Music Player, and more. 
@@ -265,7 +259,6 @@ Remarks:
 - A red "X" after clicking a button means a feature is unavailable at the time or the action failed.
 - If you see a padlock and a "reload" symbol, the Dash Board is locked and you need to reload the page in order to unlock it. 
 - Door sound: These commands are disabled if actual door switches are used. Also, all [playback options](#door-sound-playback-settings) are honored, which means a sound won't play if, for instance, the _Play sound only when TCD is fake-off_ option is set and the TCD is not fake-off.
--->
 
 ## Connecting a Time Circuits Display
 
@@ -408,12 +401,10 @@ Afterwards, the Dash Gauges and the TCD can communicate wirelessly and
      <td align="left">Say current IP address</td>
      <td align="left"><code>9090</code></td>
     </tr>
-  <!--
    <tr>
      <td align="left">Select volume for <a href="dialogs">Dialogs</a></td>
      <td align="left"><code>9800</code> - <code>9820</code></td>
     </tr>
-  -->
     <tr>
      <td align="left">Disable <a href='#car-setup'>Car mode</a><sup>1</sup></td>
      <td align="left"><code>9990</code></td>
@@ -494,13 +485,11 @@ _The Refill (```9``` or ```009```) command is not supported through INJECT; use 
 
 The ```PLAY_DOOR_OPEN``` and ```PLAY_DOOR_CLOSED``` commands are only executed if the option **_Enable use of door switches_** in the Web Portal is __unchecked__. 
 
-The [options](#door-sound-playback-settings) for door sounds are honored. Therefore, the commands might not play a sound when the _Play only if TCD is fake-off_ option is set and the TCD is not fake-off. Also, the sound is played through the TCD if so configured. 
-<!-- In order to make use of [panning](#-enable-panning), additional commands for left and right are supported:
+The [options](#door-sound-playback-settings) for door sounds are honored. Therefore, the commands might not play a sound when the _Play only if TCD is fake-off_ option is set and the TCD is not fake-off. Also, the sound is played through the TCD if so configured. In order to make use of [panning](#-enable-panning), additional commands for left and right are supported:
 - ```PLAY_DOOR_OPEN_L```
 - ```PLAY_DOOR_CLOSED_L```
 - ```PLAY_DOOR_OPEN_R```
 - ```PLAY_DOOR_CLOSED_R```
--->
 
 ### Setup
 
@@ -582,14 +571,12 @@ To update the firmware of your Dash Gauges
 - select the downloaded firmware file in the _top_ file selector, and
 - click on *Update*.
 
-<!--
 <details>
 <summary>Firmware update without WiFi</summary>
 You can also update the firmware of your Dash Gauges without using WiFi, by means of an SD card. <i>Your Dash Gauges must be running firmware 2.01 or later for this procedure.</i><br>
 - Copy the firmware file to the SD card and rename it to <b>dgfw.bin</b>,<br>
 - put the card in the slot and power up.<br>
 </details>
--->
 
 <details>
 <summary>Installing on a fresh ESP32...</summary>
@@ -615,11 +602,10 @@ Since any configured WiFi connection is deleted as well, the Dash Gauges will re
 ## Appendix A: The Web Portal
 
 ### Main page
-<!--
+
 ##### &#9193; Dash Board
 
 This enters the [Dash Board](#the-dash-board).
--->
 
 ##### &#9193; WiFi Configuration
 
@@ -851,7 +837,6 @@ If this option is checked, and your TCD goes into night mode, the Dash Gauges wi
 
 If a TCD is connected via BTTFN or MQTT, the Dash Gauges visually signals when the TCD's alarm sounds. If you want to play an alarm sound, check this option.
 
-<!--
 ##### &#9193; Suppress/Delay 'empty' alarm after time-travel
 
 If this option is unchecked (which is the default), the "empty" alarm will sound immediately after a time travel.
@@ -863,7 +848,6 @@ The alarm will, however, go off after a fake-power-cycle. This happens regardles
 Note that this option only applies to alarms as a result of network-wide time travels. It does not apply to other triggers of an "empty" alarm such as stand-alone time travel, the Side Switch, the Dash Board or MQTT.
 
 See also [Auto-Refill Timer](#) and [Timer to mute 'empty' alarm]().
--->
 
 #### <ins>Settings for wired connections</ins>
 
@@ -928,7 +912,7 @@ If unchecked, door sounds are always played on both stereo channels.
 
 The Control Board has a connector for two door switches; these switches change state whenever a door is opened or closed. The firmware can play a sound for each such event. To enable the use of those switches (if connected), check this.
 
-This option must be _unchecked_ in order to trigger door sound through MQTT<!-- or the Dash Board-->.
+This option must be _unchecked_ in order to trigger door sound through MQTT or the Dash Board.
 
 ##### &#9193; Switch closes when door is closed
 
