@@ -731,7 +731,9 @@ See [here](#wifi-power-saving-features).
 
 ##### &#9193; Auto-refill timer
 
-After a time travel, the plutonium is depleted, and the chamber needs to be refilled. This timer allows for an automatic "Refill" after the given number of seconds; 0 means never. In the latter case, a manual Refill is in order: Either flip the side switch or enter ```009``` on the TCD (if connected wirelessly).
+After a time travel, the plutonium is depleted, and the chamber needs to be refilled. This timer allows for an automatic "Refill" after the given number of seconds; 0 means never. In the latter case, a manual Refill is in order: Either flip the side switch or enter ```9``` on the TCD (if connected wirelessly).
+
+Note that if the timer runs out while the Screen Saver is active, the refill will take place, but the needles won't move until the Screen Saver is quit.
 
 ##### &#9193; Timer to mute 'empty' alarm
 
