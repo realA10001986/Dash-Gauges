@@ -28,7 +28,7 @@ Firmware features include
 - advanced network-accessible [Web Portal](#the-web-portal) for remote control and setup (http://gauges.local)
 - [Home Assistant](#home-assistant--mqtt) (MQTT) support
 - built-in OTA installer for firmware updates and audio files
-- &#128007; &#129370; &#129370; &#127381;
+- &#128007; &#129370; &#129370;
 
 >The [A10001986 repository](https://dg.out-a-ti.me) is the upstream source for CircuitSetup's releases. There are no differences between A10001986 and CircuitSetup releases of the same version.
 
