@@ -7,7 +7,7 @@
 #define wm_local_h
 
 #define DEVNAME "Dash Gauges"
-#define WEBFORMID "G"
+#define WEBFORMID 'G'
 
 #define WM_MDNS
 
@@ -24,6 +24,8 @@
 
 #define WM_FWPROT "GAUGES"
 #define WM_FWPROTSP "DGA"
+
+#define WM_DASH
 
 //#define _A10001986_DBG
 //#define _A10001986_V_DBG
