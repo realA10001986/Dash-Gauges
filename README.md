@@ -433,12 +433,12 @@ Afterwards, the Dash Gauges and the TCD can communicate wirelessly and
 
 For wiring information, please see [here](Hardware.md#connecting-a-tcd-to-the-dash-gauges-by-wire).
 
-With the wiring in place, head to the Web Portal and set the option **_TCD connected by wire_**. On the TCD, the option [TT-OUT] _"signals Time Travel"_ must be checked.
+With the wiring in place, head to the Web Portal and set the option **_TCD is connected to Dash Gauges by wire_**. On the TCD, the option [TT-OUT] _"signals Time Travel"_ must be checked.
 
 <details>
 <summary>More...</summary>
 
->You can connect both the TCD and a Time Travel button to the Dash Gauges. However, the button should not be pressed when the option **_TCD connected by wire_** is set, as it might yield unwanted results.
+>You can connect both the TCD and a Time Travel button to the Dash Gauges. However, the button should not be pressed when the option **_TCD is connected to Dash Gauges by wire_** is set, as it might yield unwanted results.
 
 </details>
 
@@ -851,7 +851,7 @@ See also [Auto-Refill Timer](#-auto-refill-timer) and [Timer to mute 'empty' ala
 
 #### <ins>Settings for wired connections</ins>
 
-##### &#9193; TCD connected by wire
+##### &#9193; TCD is connected to Dash Gauges by wire
 
 Check this if you have a Time Circuits Display connected to your Dash Gauges by wire. Note that a wired connection only allows for synchronized time travel sequences, no other communication takes place.
 
