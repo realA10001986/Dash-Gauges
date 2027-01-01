@@ -743,9 +743,11 @@ Enter the number of minutes until the Screen Saver should become active when the
 
 The Screen Saver, when active, stops the "empty" alarm sound and disables all gauges and lights, until 
 - the _Time Travel_ button is briefly pressed (the first press when the screen saver is active will not trigger a time travel),
-- on a connected TCD, a destination date is entered (only if TCD is wirelessly connected) or a time travel event is triggered (also when wired).
+- on a connected TCD, a destination date is entered, speed has changed, or a time travel event is triggered. Most of those events only register if the TCD is connected wirelessly.
 
-The music player will continue to run.
+The music player will continue to run. 
+
+If a delayed "empty" alarm occurs while the screen saver is active, it will sound.
 
 #### <ins>Visual options</ins>
 
@@ -857,6 +859,8 @@ If this option is checked, the alarm will either not sound at all, or be delayed
 The alarm will, however, go off after a fake-power-cycle. This happens regardless of the configured delay.
 
 Note that this option only applies to alarms as a result of network-wide time travels. It does not apply to other triggers of an "empty" alarm such as stand-alone time travel, the Side Switch, the Dash Board or MQTT.
+
+See also [Auto-Refill Timer](#) and [Timer to mute 'empty' alarm]().
 -->
 
 #### <ins>Settings for wired connections</ins>
